@@ -49,7 +49,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .iconbtn{height:38px;min-width:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:13.5px}
 .iconbtn:hover{background:var(--surface-2)}
 .iconbtn svg{width:18px;height:18px}
-.menu-btn{display:none}
+.menu-btn{display:inline-flex}
+.layout{transition:grid-template-columns .2s ease}
+body.side-off .layout{grid-template-columns:0 minmax(0,1fr)}
+body.side-off .sidebar{visibility:hidden;overflow:hidden;border-right:0}
+@media (min-width:901px){body.side-off main .wrap{max-width:920px}}
 .overall{font-size:13px;color:var(--muted);font-weight:600}
 
 /* layout */
@@ -725,7 +729,10 @@ ds.addEventListener('change',e=>{filterDoc=e.target.value;renderList();});
 $('#search').setAttribute('placeholder','Search topics and notes');
 $('#search').addEventListener('input',e=>{query=e.target.value;renderList();});
 function closeMenu(){$('#sidebar').classList.remove('open');$('#scrim').classList.remove('open');}
-$('#menuBtn').addEventListener('click',()=>{$('#sidebar').classList.toggle('open');$('#scrim').classList.toggle('open');});
+function setSidebar(collapsed){document.body.classList.toggle('side-off',collapsed);lsSet('sh-side-off',collapsed);const b=$('#menuBtn');b.setAttribute('aria-label',collapsed?'Show topic list':'Hide topic list');b.title=collapsed?'Show topic list ( [ )':'Hide topic list ( [ )';}
+$('#menuBtn').addEventListener('click',()=>{if(innerWidth>900){setSidebar(!document.body.classList.contains('side-off'));return;}$('#sidebar').classList.toggle('open');$('#scrim').classList.toggle('open');});
+setSidebar(!!lsGet('sh-side-off',false));
+addEventListener('keydown',e=>{const tg=(e.target.tagName||'').toLowerCase();if(tg==='input'||tg==='textarea'||e.target.isContentEditable||e.ctrlKey||e.metaKey)return;if(e.key==='['&&innerWidth>900&&!document.body.classList.contains('reading')){setSidebar(!document.body.classList.contains('side-off'));}});
 $('#scrim').addEventListener('click',closeMenu);
 function go(id,t){if(busy)return;window.__scrollHit=query.trim().length>=2;window.__hi=-1;current=id;lsSet('sh-last',id);{const tp=TOPICS.find(x=>x.id===id);const cs=lsGet('sh-collapsed',[]);if(tp&&cs.includes(tp.doc))lsSet('sh-collapsed',cs.filter(x=>x!==tp.doc));}view='topic';quiz=null;if(t)tab=t;try{history.replaceState(null,'','#'+id);}catch(e){}closeMenu();renderList();render();if(typeof renderNav==='function')renderNav();window.scrollTo(0,0);const ai=document.querySelector('#list .item[aria-current="true"]');if(ai)ai.scrollIntoView({block:'nearest'});}
 function itemFor(t,q){const weak=isWeak(t);let snip=null;
@@ -1204,7 +1211,9 @@ $('#dlDoc').addEventListener('click',openDocDownload);
 const HOSTED=!!(window.claude&&window.claude.use);
 const GEM='https://generativelanguage.googleapis.com/v1beta';
 const AI={provider:lsGet('sh-ai-provider',HOSTED?'claude':'gemini'),key:lsGet('sh-gemini-key',''),model:lsGet('sh-gemini-model',''),models:lsGet('sh-gemini-models',null),preview:lsGet('sh-gemini-preview',false)};
-const saveAI=()=>{lsSet('sh-ai-provider',AI.provider);lsSet('sh-gemini-key',AI.key);lsSet('sh-gemini-model',AI.model);lsSet('sh-gemini-models',AI.models);lsSet('sh-gemini-preview',AI.preview);};
+Object.assign(AI,{groqKey:lsGet('sh-groq-key',''),groqModel:lsGet('sh-groq-model',''),groqModels:lsGet('sh-groq-models',null)});
+const PNAME={gemini:'Gemini',groq:'Groq',claude:'Claude'};
+const saveAI=()=>{lsSet('sh-groq-key',AI.groqKey);lsSet('sh-groq-model',AI.groqModel);lsSet('sh-groq-models',AI.groqModels);lsSet('sh-ai-provider',AI.provider);lsSet('sh-gemini-key',AI.key);lsSet('sh-gemini-model',AI.model);lsSet('sh-gemini-models',AI.models);lsSet('sh-gemini-preview',AI.preview);};
 let chat=null, aiBusy=null;
 const BAD=/(embed|tts|image|imagen|audio|live|transcribe|vision|aqa|robotics|computer|native|veo|lyria|learnlm)/i;
 function gemVersion(id){const m=id.match(/gemini-(\d+(?:\.\d+)?)/);return m?parseFloat(m[1]):(/latest/.test(id)?999:0);}
@@ -1253,6 +1262,26 @@ async function askGemini(c,onText,signal){
   if(!text)throw {msg:'Gemini returned an empty answer. Try again or choose another model.'};
   return text;
 }
+// ---- Groq (OpenAI-compatible)
+const GROQ='https://api.groq.com/openai/v1';
+const GROQ_PREF=['llama-3.3-70b-versatile','openai/gpt-oss-120b','meta-llama/llama-4-maverick-17b-128e-instruct','meta-llama/llama-4-scout-17b-16e-instruct','qwen/qwen3-32b','openai/gpt-oss-20b','llama-3.1-8b-instant'];
+async function fetchGroqModels(){if(!AI.groqKey)throw {msg:'Add your Groq API key first.'};
+  let r;try{r=await fetch(GROQ+'/models',{headers:{Authorization:'Bearer '+AI.groqKey}});}catch(e){throw {msg:'blocked'};}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw {msg:r.status===401?'Groq rejected the API key — check it and try again.':((j.error&&j.error.message)||('Error '+r.status)),status:r.status};
+  const list=(j.data||[]).filter(m=>m.active!==false&&!/(whisper|tts|guard|orpheus|playai|embed|distil|compound|allam)/i.test(m.id)).map(m=>({id:m.id,ctx:m.context_window||0}));
+  list.sort((a,b)=>{const ia=GROQ_PREF.indexOf(a.id),ib=GROQ_PREF.indexOf(b.id);return (ia<0?99:ia)-(ib<0?99:ib)||a.id.localeCompare(b.id);});
+  AI.groqModels={at:Date.now(),list};if(!AI.groqModel||!list.some(m=>m.id===AI.groqModel))AI.groqModel=list[0]?list[0].id:'';saveAI();return list;}
+async function askGroq(c,onText,signal){if(!AI.groqKey)throw {msg:'nokey'};if(!AI.groqModel)await fetchGroqModels();
+  const body={model:AI.groqModel,stream:true,temperature:0.5,max_tokens:1500,messages:[{role:'system',content:sysPrompt(c)},...c.messages.map(m=>({role:m.role==='user'?'user':'assistant',content:m.text}))]};
+  let r;try{r=await fetch(GROQ+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+AI.groqKey},body:JSON.stringify(body),signal});}
+  catch(e){if(e&&e.name==='AbortError')throw e;throw {msg:'blocked'};}
+  if(!r.ok){const j=await r.json().catch(()=>({}));const m=(j.error&&j.error.message)||('Error '+r.status);
+    throw {msg:r.status===401?'Groq rejected the API key. Check it in Settings.':r.status===429?'You’ve hit Groq’s free limit for now. Wait a minute (or until tomorrow for the daily limit), or pick another model in Settings.':r.status===413?'This question plus the notes is too long for this model. Pick a model with a bigger context in Settings.':r.status===404||/model/i.test(m)&&r.status===400?'This model isn’t available any more. Open Settings and refresh the model list.':m,status:r.status};}
+  const reader=r.body.getReader(),dec=new TextDecoder();let buf='',text='';
+  while(true){const{done,value}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+    while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;const d=line.slice(5).trim();if(!d||d==='[DONE]')continue;
+      try{const j=JSON.parse(d);const t=(((j.choices||[])[0]||{}).delta||{}).content;if(t){text+=t;onText(text.replace(/<think>[\s\S]*?(<\/think>|$)/g,'').trimStart());}}catch(e){}}}
+  text=text.replace(/<think>[\s\S]*?<\/think>/g,'').trim();if(!text)throw {msg:'Groq returned an empty answer. Try again or choose another model.'};return text;}
 async function askClaude(c,onText,signal){
   if(!sample)throw {msg:'Claude is available when this page is opened in Claude.'};
   const msgs=c.messages.map(m=>({role:m.role==='user'?'user':'assistant',content:m.text}));
@@ -1280,7 +1309,7 @@ function openAI(quote,topicId){closePop();hideSel();
   if(!chat||chat.topicId!==topicId||quote){chat={topicId,quote:quote||'',messages:[]};}
   aip.classList.add('open');renderAI();setTimeout(()=>{const ta=aip.querySelector('textarea');if(ta)ta.focus();},50);}
 function closeAI(){aip.classList.remove('open');}
-function providerLabel(){return AI.provider==='gemini'?(AI.model?AI.model:'Gemini'):'Claude';}
+function providerLabel(){return AI.provider==='gemini'?(AI.model?'Gemini · '+AI.model:'Gemini'):AI.provider==='groq'?(AI.groqModel?'Groq · '+AI.groqModel:'Groq'):'Claude';}
 function renderAI(view){
   aip.replaceChildren();
   const head=el('div',{class:'aip-h'},el('div',{class:'aip-t'},el('strong',{text:'Ask AI'}),el('span',{class:'aip-m',text:providerLabel()})),
@@ -1315,10 +1344,11 @@ function msgEl(m,i){
     el('button',{class:'lnk',onclick:()=>{const q=chat.messages[i-1];addToMine(q?q.text:'',m.text);}},'Add to My notes')));}
   return wrap;}
 function errEl(err){const box=el('div',{class:'aip-err'});
-  if(err==='blocked'){box.append(el('p',{text:HOSTED?'This page can’t reach Gemini from inside Claude: the hosted page blocks connections to outside websites.':'Couldn’t reach Gemini. Check your internet connection.'}));
-    if(HOSTED){box.append(el('p',{text:'To use Gemini, download the offline copy and open it in your browser. Or ask Claude here instead.'}));
+  const PN=PNAME[AI.provider]||'the AI';
+  if(err==='blocked'){box.append(el('p',{text:HOSTED?`This page can’t reach ${PN} from inside Claude: the hosted page blocks connections to outside websites.`:`Couldn’t reach ${PN}. Check your internet connection.`}));
+    if(HOSTED){box.append(el('p',{text:`To use ${PN}, open your GitHub site or the offline copy. Or ask Claude here instead.`}));
       box.append(el('div',{class:'acts'},el('button',{class:'btn sm',onclick:downloadOffline},'Download offline copy'),sample?el('button',{class:'btn primary sm',onclick:()=>{AI.provider='claude';saveAI();aiBusy=null;retryLast();}},'Use Claude here'):null));}}
-  else if(err==='nokey'){box.append(el('p',{text:'Add your free Gemini API key in Settings to start.'}),el('button',{class:'btn primary sm',onclick:()=>renderAI('settings')},'Open Settings'));}
+  else if(err==='nokey'){box.append(el('p',{text:`Add your free ${PN} API key in Settings to start.`}),el('button',{class:'btn primary sm',onclick:()=>renderAI('settings')},'Open Settings'));}
   else box.append(el('p',{text:err}),el('button',{class:'btn sm',onclick:retryLast},'Try again'));
   return box;}
 function retryLast(){if(!chat)return;const last=chat.messages[chat.messages.length-1];if(last&&last.role==='model')chat.messages.pop();const q=chat.messages.pop();aiBusy=null;if(q)sendAI(q.text);else renderAI();}
@@ -1327,18 +1357,38 @@ async function sendAI(q){q=(q||'').trim();if(!q||(aiBusy&&aiBusy.ctl))return;
   const ctl=new AbortController();aiBusy={ctl};renderAI();
   const bubble=()=>aip.querySelector('.msg.a:last-of-type .bub');
   let pending=false;const onText=t=>{ans.text=t;if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;const b=bubble();if(b){b.replaceChildren(renderMd(ans.text));const bd=document.getElementById('aipBody');if(bd)bd.scrollTop=bd.scrollHeight;}});};
-  try{ans.text=await (AI.provider==='gemini'?askGemini:askClaude)({...chat,messages:chat.messages.slice(0,-1)},onText,ctl.signal);ans.streaming=false;aiBusy=null;}
+  try{ans.text=await (AI.provider==='gemini'?askGemini:AI.provider==='groq'?askGroq:askClaude)({...chat,messages:chat.messages.slice(0,-1)},onText,ctl.signal);ans.streaming=false;aiBusy=null;}
   catch(e){ans.streaming=false;if(e&&e.name==='AbortError'){if(!ans.text)ans.text='_(stopped)_';aiBusy=null;}
     else{chat.messages.pop();aiBusy={err:e&&e.msg||'Something went wrong.'};}}
   renderAI();}
 function addToMine(q,a){const id=chat.topicId;const rec=noteRec(id);const entry=`\n\nQ: ${q}\nAI: ${a.replace(/\*\*/g,'')}`;rec.mine=((rec.mine||'')+entry).trim();persistNote(id,true);
   if(current===id&&view==='topic'&&tab==='notes'){const ta=document.querySelector('.mine textarea');if(ta)ta.value=rec.mine;}toast('Added to My notes');}
 function toast(msg){const t=el('div',{class:'toast',text:msg});document.body.append(t);setTimeout(()=>t.remove(),1800);}
+function groqSettings(box){
+  const key=el('input',{class:'field',type:'password',placeholder:'Paste your Groq API key (starts with gsk_)',value:AI.groqKey,autocomplete:'off'});
+  const show=el('button',{class:'btn sm ghost',onclick:()=>{key.type=key.type==='password'?'text':'password';show.textContent=key.type==='password'?'Show':'Hide';}},'Show');
+  const status=el('p',{class:'hint'});const sel=el('select',{class:'field'});
+  const fill=()=>{sel.replaceChildren();const list=(AI.groqModels&&AI.groqModels.list)||[];if(!list.length)sel.append(el('option',{value:''},'No models loaded yet'));
+    list.forEach((m,i)=>sel.append(el('option',{value:m.id},m.id+(i===0?'  (recommended)':'')+(m.ctx?` · ${Math.round(m.ctx/1000)}K context`:''))));sel.value=AI.groqModel||'';};
+  fill();sel.onchange=()=>{AI.groqModel=sel.value;saveAI();renderAI('settings');};
+  const refresh=async()=>{status.textContent='Loading models…';try{const l=await fetchGroqModels();fill();status.textContent=`${l.length} chat models found. Using ${AI.groqModel}.`;}
+    catch(e){status.textContent=e.msg==='blocked'?(HOSTED?'Blocked: the Claude-hosted page can’t reach Groq. Use your GitHub site or the offline copy.':'Couldn’t reach Groq. Check your connection.'):e.msg;}};
+  box.append(el('label',{text:'Groq API key'}),el('div',{class:'row'},key,show),
+    el('div',{class:'acts'},el('button',{class:'btn primary sm',onclick:()=>{AI.groqKey=key.value.trim();AI.groqModel='';aiBusy=null;saveAI();refresh();}},'Save key & load models'),
+      el('button',{class:'btn sm ghost',onclick:()=>{AI.groqKey='';AI.groqModel='';AI.groqModels=null;saveAI();renderAI('settings');}},'Remove key')),
+    el('p',{class:'hint'},'Get a free key at ',el('a',{href:'https://console.groq.com/keys',target:'_blank',rel:'noopener'},'console.groq.com/keys'),'. The key is stored only in this browser.'),
+    el('label',{text:'Model'}),el('div',{class:'row'},sel,el('button',{class:'btn sm',onclick:refresh},'Refresh')),status,
+    el('details',{class:'fl-help'},el('summary',{text:'How to get a free Groq key'}),el('ol',null,
+      el('li',{text:'Open console.groq.com and sign in with Google, GitHub or email.'}),
+      el('li',{text:'Click “API Keys” in the menu, then “Create API Key”.'}),
+      el('li',{text:'Give it a name (e.g. Study Hub), create it and copy the key — it is shown only once.'}),
+      el('li',{text:'Paste it above and click “Save key & load models”.'}))));
+  if(HOSTED)box.append(el('div',{class:'aip-err'},el('p',{text:'Inside Claude, this page can’t connect to Groq. Groq works on your GitHub site and in the offline copy.'})));}
 function settingsView(){const box=el('div',{class:'aip-b aip-s'});
   const prov=el('div',{class:'seg'},
-    el('button',{role:'tab','aria-selected':String(AI.provider==='gemini'),onclick:()=>{AI.provider='gemini';saveAI();renderAI('settings');}},'Gemini'),
-    el('button',{role:'tab','aria-selected':String(AI.provider==='claude'),onclick:()=>{AI.provider='claude';saveAI();renderAI('settings');}},'Claude'));
+    ...['gemini','groq','claude'].map(p=>el('button',{role:'tab','aria-selected':String(AI.provider===p),onclick:()=>{AI.provider=p;aiBusy=null;saveAI();renderAI('settings');}},PNAME[p])));
   box.append(el('label',{text:'AI provider'}),prov);
+  if(AI.provider==='groq'){groqSettings(box);return box;}
   if(AI.provider==='claude'){box.append(el('p',{class:'hint',text:sample?'Claude answers using your Claude account. No key needed.':'Claude works only when this page is opened in Claude. Use Gemini in the offline copy.'}));return box;}
   const key=el('input',{class:'field',type:'password',placeholder:'Paste your Gemini API key',value:AI.key,autocomplete:'off'});
   const show=el('button',{class:'btn sm ghost',onclick:()=>{key.type=key.type==='password'?'text':'password';show.textContent=key.type==='password'?'Show':'Hide';}},'Show');
