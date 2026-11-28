@@ -418,6 +418,27 @@ body.reading{overflow:hidden}
 @media (max-width:720px){.rd-vp{margin:18px 18px 8px}.rd-foot .rd-btn.sm{font-size:0;min-width:34px}.rd-foot .rd-btn.sm::after{font-size:18px}.rd-foot .rd-btn.sm:first-child::after{content:"‹"}.rd-foot .rd-btn.sm:last-child::after{content:"›"}
   .reader:not(.chrome) .rd-top,.reader:not(.chrome) .rd-foot{opacity:.0;pointer-events:none}.reader.chrome .rd-top,.reader.chrome .rd-foot{opacity:1}
   .rd-content{text-align:left}}
+/* interview */
+.iv .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:12px}
+.iv-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;position:sticky;top:64px;z-index:5;background:var(--bg);padding:8px 0}
+.iv-doc{width:auto;margin:0}
+.iv-sub .card-h h2{font-size:16px}.iv-sub .card-h .btn{margin-left:auto}
+.iv-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.iv-cb input{width:18px;height:18px;accent-color:var(--accent)}
+.iv-t{flex:1;text-align:left;background:none;border:0;font:inherit;font-size:14.5px;color:var(--ink);cursor:pointer;padding:0}.iv-t:hover{color:var(--accent)}
+.iv-run .spin,.iv-empty .spin{display:inline-block}
+.iv-empty{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}.iv-empty .btn{margin:6px 6px 0 0}
+.iv-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.iv-head .muted{margin-right:auto}
+.iv-q{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.iv-text{font-weight:700;font-size:16px;margin:8px 0;line-height:1.45}
+.pill.scen{background:var(--warn-soft);color:var(--warn)}
+.iv-ans{background:var(--surface-2);border-radius:12px;padding:10px 12px;margin:8px 0}
+.iv-ans h5{margin:8px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--accent)}.iv-ans h5:first-child{margin-top:0}
+.iv-ans p{margin:0;font-size:14.5px;line-height:1.55}.iv-ans ul{margin:0;padding-left:20px;font-size:14px}
+.iv-practice{margin-top:8px}.iv-practice summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--muted)}
+.iv-mine{margin:8px 0}
+body.has-modenav .iv-bar{top:64px}
+@media (max-width:720px){.iv-bar{top:58px}.iv-bar .btn.primary{flex:1 1 100%}}
 /* stars */
 .starbtn{background:none;border:0;font-size:20px;line-height:1;cursor:pointer;color:var(--muted);padding:2px 6px;border-radius:8px}
 .starbtn.on{color:#E8A317}.starbtn:hover{background:var(--surface-2)}
@@ -727,6 +748,7 @@ figure.diagram:hover .dg-tools{opacity:1}
       <input class="field" id="search" type="search" placeholder="Search topics" aria-label="Search topics">
       <select class="field" id="docSel" aria-label="Filter by document"></select>
       <button class="btn sm ghost side-imp" id="sideImp" type="button">＋ Import notes from Word</button>
+      <button class="btn sm ghost side-imp" id="sideIv" type="button">🎤 Interview prep</button>
     </div>
     <nav class="list" id="list"></nav>
   </aside>
@@ -781,7 +803,7 @@ async function initRuntime(){
   }catch(e){}
 }
 async function syncBase(base){
-  try{ store.setsCol=base.collection('sets'); store.attCol=base.collection('attempts'); store.notesCol=base.collection('notes'); store.planCol=base.collection('plan'); syncCustom(base); syncMeta(base);
+  try{ store.setsCol=base.collection('sets'); store.attCol=base.collection('attempts'); store.notesCol=base.collection('notes'); store.planCol=base.collection('plan'); syncCustom(base); syncMeta(base); syncIntv(base);
       try{const pd=await store.planCol.doc('state').get();const v=pd&&pd.exists?pd.data():(pd&&pd.data?pd.data():null);
         if(v&&(v.updated||'')>(PS.updated||'')){Object.assign(PS,v);lsSet('sh-plan',PS);}else if(PS.updated){store.planCol.doc('state').set(PS).catch(()=>{});}
         renderNav();}catch(e){}
@@ -1092,7 +1114,7 @@ async function reviewSet(t,s){const k=setKey(t.id,s.n);
   await modal({title:`Review Set ${s.n} · ${s.name}`,body:box,buttons:[{label:'Done',value:true,primary:true}]});render();}
 
 // views
-function render(){ if(typeof TP!=='undefined'&&TP&&(view!=='topic'||tab!=='notes'||current!==TP.id))stopListen(); if(view==='quiz'&&quiz) return quiz.done?renderResult():renderQuestion(); if(view==='starred') return renderStarred(); if(view==='setview'&&SV) return renderSetView(); if(view==='home') return renderHome(); if(view==='import') return renderImport(); if(view==='plan'&&PS.enabled) return renderPlan(); if(view==='plan')view='topic'; renderTopic(); }
+function render(){ if(typeof TP!=='undefined'&&TP&&(view!=='topic'||tab!=='notes'||current!==TP.id))stopListen(); if(view==='quiz'&&quiz) return quiz.done?renderResult():renderQuestion(); if(view==='starred') return renderStarred(); if(view==='interview') return renderInterviewHub(); if(view==='setview'&&SV) return renderSetView(); if(view==='home') return renderHome(); if(view==='import') return renderImport(); if(view==='plan'&&PS.enabled) return renderPlan(); if(view==='plan')view='topic'; renderTopic(); }
 function header(t){
   return [el('div',{class:'meta'},
       el('span',{class:'pill doc',style:`--c:var(${docVar(t.doc)})`},el('span',{class:'dot',style:`background:var(${docVar(t.doc)})`}),t.doc),
@@ -1111,7 +1133,9 @@ function renderTopic(){
   { const pc=topicPlanCard(t); if(pc) w.append(pc); }
   w.append(el('div',{class:'seg',role:'tablist'},
     el('button',{role:'tab','aria-selected':String(tab==='notes'),onclick:()=>{tab='notes';render();}},'Notes'),
-    el('button',{role:'tab','aria-selected':String(tab==='practice'),onclick:()=>{tab='practice';render();}},'Practice')));
+    el('button',{role:'tab','aria-selected':String(tab==='practice'),onclick:()=>{tab='practice';render();}},'Practice'),
+    el('button',{role:'tab','aria-selected':String(tab==='interview'),onclick:()=>{tab='interview';render();}},'Interview')));
+  if(tab==='interview'){interviewTab(t,w);m.replaceChildren(w);if(typeof afterTopicRender==='function')afterTopicRender();return;}
   if(tab==='notes'){
     const rec=store.notes[t.id]||{}; let editing=false;
     const body=el('div',{class:'notes-body',id:'notesBody'});
@@ -1784,6 +1808,8 @@ function renderHome(){const m=$('#main'),w=el('div',{class:'wrap home'});
         el('span',{class:'s2-m',text:`${pr.length}/${ts.length} topics · ${av==null?'not started':'avg '+av+'%'}`}),
         el('span',{class:'s2-bar'},el('i',{style:`width:${Math.max(p,pr.length?4:0)}%`}))),
       el('span',{class:'s2-go'},el('span',{class:'s2-gt',text:pr.length?'Continue':'Start'}),el('span',{class:'s2-ch',text:'›'}))));});
+  {const ready=TOPICS.filter(t=>INTV[t.id]).length;w.append(el('section',{class:'card hcard ivhome'},el('div',{class:'card-h'},el('h2',{text:'🎤 Interview prep'}),el('span',{class:'muted',text:`${ready}/${TOPICS.length} topics ready`}),el('button',{class:'btn sm',onclick:()=>goInterview()},'Open')),
+    el('p',{class:'muted',text:'AI-written interview questions for each topic — model answers, follow-ups and feedback on your own answers.'})));}
   w.append(el('h3',{class:'sub',text:'Subjects'}),grid);
   const two=el('div',{class:'two'});
   const wk=el('section',{class:'card hcard'},el('div',{class:'card-h'},el('h2',{text:'Needs review'})));
@@ -1803,8 +1829,8 @@ addEventListener('scroll',()=>toTop.classList.toggle('show',scrollY>700),{passiv
 addEventListener('keydown',e=>{const tg=(e.target.tagName||'').toLowerCase();if(tg==='input'||tg==='textarea'||e.target.isContentEditable)return;
   if(e.key.toLowerCase()==='b'&&!e.ctrlKey&&!e.metaKey&&view==='topic'&&!document.body.classList.contains('reading')&&!document.querySelector('.modal-bg')){openReader(current);return;}
   if(e.key==='/'||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')){if(view==='quiz')return;e.preventDefault();if(innerWidth<=900){$('#sidebar').classList.add('open');$('#scrim').classList.add('open');}$('#search').focus();}});
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='starred')goStarred();else if(h==='import')goImport();else if(h==='home')goHome();else if(h==='timetable'&&PS.enabled)goPlan();else if(TOPICS.some(t=>t.id===h)&&(h!==current||view!=='topic'))go(h);});
-$('#sideImp').addEventListener('click',goImport);
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='interview')goInterview();else if(h==='starred')goStarred();else if(h==='import')goImport();else if(h==='home')goHome();else if(h==='timetable'&&PS.enabled)goPlan();else if(TOPICS.some(t=>t.id===h)&&(h!==current||view!=='topic'))go(h);});
+$('#sideImp').addEventListener('click',goImport);$('#sideIv').addEventListener('click',()=>goInterview());
 $('.logo').style.cursor='pointer';$('.logo').addEventListener('click',goHome);
 
 // ---------- Diagrams & flows
@@ -1992,7 +2018,7 @@ async function syncCustom(base){try{store.customCol=base.collection('custom');co
   const up=CUSTOM.topics.filter(t=>!remoteIds.has(t.id)).map(t=>t.id);
   lsSet('sh-custom',CUSTOM);if(up.length||Object.keys(CUSTOM.subjects).length)saveCustom(up);
   if(changed){applyCustom();renderList();if(view!=='quiz')render();}}catch(e){console.warn('custom sync',e);}}
-function deleteCustomTopic(id){const t=CUSTOM.topics.find(x=>x.id===id);if(!t)return;if(store.notes[id]){store.notes[id]={html:'',mine:'',updated:new Date().toISOString()};lsSet('sh-notes',store.notes);if(store.notesCol)store.notesCol.doc(id).set(store.notes[id]).catch(()=>{});}Object.keys(store.sets).filter(k=>k.startsWith(id+'_s')).forEach(k=>{delete store.sets[k];});lsSet('mcq-sets',store.sets);t.deleted=true;t.html='';t.updated=new Date().toISOString();saveCustom([id]);
+function deleteCustomTopic(id){const t=CUSTOM.topics.find(x=>x.id===id);if(!t)return;if(store.notes[id]){store.notes[id]={html:'',mine:'',updated:new Date().toISOString()};lsSet('sh-notes',store.notes);if(store.notesCol)store.notesCol.doc(id).set(store.notes[id]).catch(()=>{});}Object.keys(store.sets).filter(k=>k.startsWith(id+'_s')).forEach(k=>{delete store.sets[k];});if(INTV[id]){delete INTV[id];lsSet('sh-interview',INTV);}lsSet('mcq-sets',store.sets);t.deleted=true;t.html='';t.updated=new Date().toISOString();saveCustom([id]);
   applyCustom();const nx=TOPICS.find(x=>x.doc===t.doc)||TOPICS[0];current=nx.id;renderList();render();toast('Topic deleted');}
 async function manageCustom(t){const ct=CUSTOM.topics.find(x=>x.id===t.id);if(!ct)return;
   const title=el('input',{class:'field',value:ct.title});const diff=el('select',{class:'field'},...['Easy','Medium','Hard'].map(d=>el('option',{value:d},d)));diff.value=ct.diff||'Medium';
@@ -2083,6 +2109,7 @@ async function impCommit(){const subject=IMP.subjectMode==='new'?IMP.newName.tri
     CUSTOM.topics.push({id,doc:subject,title:t.title.trim()||'Untitled',diff:t.diff||'Medium',html,order:order++,source:IMP.file,created:now,updated:now});});
   saveCustom(ids);applyCustom();const first=ids[0];IMP=null;current=first;view='topic';tab='notes';try{history.replaceState(null,'','#'+first);}catch(e){}renderList();renderNav();render();window.scrollTo(0,0);
   toast(`${ids.length} topic${ids.length>1?'s':''} added to ${subject}`);
+  setTimeout(async()=>{if(aiReady()&&await ask('Create interview questions too?',`Let AI write about 6 interview questions for each of the ${ids.length} new topic${ids.length>1?'s':''} (one topic at a time).`,'Generate now')){goInterview(ids);runIntvQueue(ids);}},big.length?1500:600);
   if(big.length)tell('Some topics are very large',`${big.join(', ')} ${big.length>1?'are':'is'} large (mostly images) and may not sync to other devices. Consider splitting or removing images.`);}
 function renderImport(){const m=$('#main'),w=el('div',{class:'wrap imp'});
   w.append(el('div',{class:'meta'},el('span',{class:'pill',text:'Import'})),el('h1',{text:'Import notes from Word'}),el('p',{class:'tmeta',text:'Add your own topics to an existing subject or a new one. Everything stays in your account.'}));
@@ -2290,6 +2317,95 @@ async function setReminder(on,time){REM.on=on;REM.time=time||REM.time;lsSet('sh-
   else if(SWREG&&'periodicSync' in SWREG){try{await SWREG.periodicSync.unregister('sh-daily');}catch(e){}}
   await writeReminderData();if(on)checkReminder();return true;}
 
+// ================= Interview prep =================
+const INTV=lsGet('sh-interview',{});
+function saveIntv(id){lsSet('sh-interview',INTV);if(store.intvCol&&INTV[id])store.intvCol.doc(id).set(INTV[id]).catch(()=>{});}
+async function syncIntv(base){try{store.intvCol=base.collection('interview');const snap=await store.intvCol.limit(1000).get();let ch=false;const remote=new Set();
+  snap.docs.forEach(d=>{const v=d.data();if(!v)return;remote.add(d.id);const loc=INTV[d.id];if(!loc||(v.updated||'')>(loc.updated||'')){INTV[d.id]=v;ch=true;}});
+  Object.keys(INTV).filter(id=>!remote.has(id)).forEach(id=>store.intvCol.doc(id).set(INTV[id]).catch(()=>{}));
+  if(ch){lsSet('sh-interview',INTV);if(view==='interview'||(view==='topic'&&tab==='interview'))render();}}catch(e){}}
+function intvPrompt(t){const notes=t.custom?(PLAIN[t.id]||'').slice(0,12000):t.notes.split('\n').filter(l=>!l.startsWith('@@Q|')&&!l.startsWith('@@A|')).map(l=>plain(l.replace(/^@@\w+\|/,'').replace(/\|/g,' — '))).join('\n').slice(0,12000);
+  return `You are an experienced interviewer hiring a Technical Project Manager for an Indian fintech / banking company.
+Write 6 interview questions about the topic "${t.title}" (subject: ${t.doc}), based on the study notes below.
+Rules:
+- Exactly 6 questions: 3 "concept" questions (explain / compare / why) and 3 "scenario" questions (a realistic situation on a project: what would you do, how would you handle, what would you check). At least 2 must be scenario.
+- Questions a real interviewer would ask a project manager (not a developer): focus on understanding, decisions, risks, stakeholders and trade-offs.
+- Mix levels: 2 Easy, 2 Medium, 2 Hard.
+- For each question give a strong model answer in plain English (80–150 words), 3–5 key points the interviewer listens for, and 2 likely follow-up questions.
+- Use the notes as the main source; Indian banking/payments examples are welcome.
+Reply with JSON only, no other text:
+{"questions":[{"type":"concept"|"scenario","level":"Easy"|"Medium"|"Hard","q":"question","answer":"model answer","points":["...","..."],"followups":["...","..."]}]}
+
+STUDY NOTES:
+${notes}`;}
+function cleanIntv(raw){const arr=Array.isArray(raw)?raw:(raw&&raw.questions)||[];return arr.map(x=>({type:/scen/i.test(x.type||'')?'scenario':'concept',level:['Easy','Medium','Hard'].includes(x.level)?x.level:'Medium',q:String(x.q||x.question||'').trim(),answer:String(x.answer||'').trim(),
+  points:(Array.isArray(x.points)?x.points:[]).map(String).filter(Boolean).slice(0,6),followups:(Array.isArray(x.followups)?x.followups:[]).map(String).filter(Boolean).slice(0,3)})).filter(x=>x.q.length>10&&x.answer.length>20).slice(0,8);}
+async function genIntv(t,signal){const useClaude=AI.provider==='claude'||(!AI.key&&!AI.groqKey);let qs;
+  for(let attempt=0;attempt<2;attempt++){
+    if(useClaude){if(!sample)throw {msg:'Add a Gemini or Groq key in ✦ Ask AI → Settings.'};const r=await sample.json(intvPrompt(t),{signal,modelTier:'default'});qs=cleanIntv(r);}
+    else{const txt=await aiOnce('You write realistic job-interview questions with model answers. Reply with JSON only.',intvPrompt(t),{maxTokens:6000,temperature:0.6,signal});qs=cleanIntv(parseJSONLoose(txt));}
+    if(qs.length>=5&&qs.filter(q=>q.type==='scenario').length>=2)break;}
+  if(qs.length<5)throw {msg:'The AI reply was incomplete. Try again.'};
+  INTV[t.id]={topic:t.id,questions:qs,created:new Date().toISOString(),updated:new Date().toISOString(),provider:useClaude?'claude':AI.provider};saveIntv(t.id);return qs;}
+let IQ=null; // queue {ids,i,done,fail,ctl,cur}
+async function runIntvQueue(ids){if(IQ&&IQ.running)return;if(!aiReady()){tell('AI key needed','Add a Gemini or Groq key in ✦ Ask AI → Settings first.');return;}
+  IQ={ids:[...ids],i:0,done:0,fail:[],running:true,ctl:new AbortController()};render();
+  for(;IQ.i<IQ.ids.length&&IQ.running;IQ.i++){const t=TOPICS.find(x=>x.id===IQ.ids[IQ.i]);if(!t)continue;IQ.cur=t.title;render();
+    let ok=false;for(let tries=0;tries<3&&!ok&&IQ.running;tries++){try{await genIntv(t,IQ.ctl.signal);ok=true;IQ.done++;}
+      catch(e){if(e&&e.name==='AbortError')break;const lim=/limit|429|quota|rate/i.test((e&&e.msg)||'');if(lim&&tries<2){IQ.cur=`${t.title} — waiting for the free limit (30 s)…`;render();await new Promise(r=>setTimeout(r,30000));}
+        else{IQ.fail.push({t,msg:e&&e.msg==='blocked'?(HOSTED?'Can’t reach Gemini/Groq inside Claude':'Couldn’t reach the AI service'):(e&&e.msg)||'Failed'});break;}}}
+    if(IQ.running&&IQ.i<IQ.ids.length-1&&AI.provider==='groq')await new Promise(r=>setTimeout(r,4000));}
+  const r=IQ;IQ.running=false;IQ.cur='';render();toast(`Interview questions ready for ${r.done} topic${r.done===1?'':'s'}${r.fail.length?` · ${r.fail.length} failed`:''}`);}
+function stopIntvQueue(){if(IQ){IQ.running=false;try{IQ.ctl.abort();}catch(e){}}}
+let IVSEL=new Set(),IVDOC='';
+async function goInterview(pre){if(busy||!(await leaveQuiz()))return;if(pre)IVSEL=new Set(pre);view='interview';try{history.replaceState(null,'','#interview');}catch(e){}closeMenu();renderList();renderNav();render();window.scrollTo(0,0);}
+function renderInterviewHub(){const m=$('#main'),w=el('div',{class:'wrap iv'});const ready=TOPICS.filter(t=>INTV[t.id]).length;
+  w.append(el('div',{class:'meta'},el('span',{class:'pill',text:'🎤 Interview prep'})),el('h1',{text:'Interview questions'}),
+    el('p',{class:'tmeta',text:`${ready} of ${TOPICS.length} topics have interview questions. Tick topics and let AI write about 6 questions for each (at least 2 scenario-based), one topic at a time.`}));
+  if(IQ&&IQ.running){w.append(el('section',{class:'card iv-run'},el('div',{class:'card-h'},el('span',{class:'spin'}),el('h2',{text:`Generating ${Math.min(IQ.i+1,IQ.ids.length)} of ${IQ.ids.length}`}),el('button',{class:'btn sm',onclick:stopIntvQueue},'Stop')),
+    el('p',{class:'muted',text:IQ.cur||''}),el('div',{class:'prog'},el('i',{style:`width:${IQ.i/IQ.ids.length*100}%`}))));}
+  else if(IQ&&IQ.fail.length){w.append(el('section',{class:'card warn'},el('h3',{text:`${IQ.fail.length} topic${IQ.fail.length>1?'s':''} failed`}),...IQ.fail.map(f=>el('p',{class:'muted',text:`${f.t.title}: ${f.msg}`})),el('button',{class:'btn sm',onclick:()=>runIntvQueue(IQ.fail.map(f=>f.t.id))},'Retry failed')));}
+  if(!aiReady())w.append(el('p',{class:'notice'},'Add a free Gemini or Groq key to generate questions. ',el('button',{class:'btn sm',onclick:()=>{openAI('',current);renderAI('settings');}},'Add AI key')));
+  const sel=el('select',{class:'field iv-doc'},el('option',{value:''},'All subjects'),...DOCS.map(d=>el('option',{value:d.name},d.name)));sel.value=IVDOC;sel.onchange=()=>{IVDOC=sel.value;render();};
+  const shown=TOPICS.filter(t=>!IVDOC||t.doc===IVDOC);const missing=shown.filter(t=>!INTV[t.id]);
+  const n=IVSEL.size;
+  w.append(el('div',{class:'iv-bar'},sel,
+    el('button',{class:'btn sm ghost',onclick:()=>{missing.slice(0,30).forEach(t=>IVSEL.add(t.id));render();}},`Select ${Math.min(30,missing.length)} without questions`),
+    el('button',{class:'btn sm ghost',onclick:()=>{IVSEL.clear();render();}},'Clear'),
+    el('button',{class:'btn primary sm',disabled:!n||!!(IQ&&IQ.running),onclick:()=>runIntvQueue(TOPICS.filter(t=>IVSEL.has(t.id)).map(t=>t.id))},`✦ Generate for ${n} selected`)));
+  DOCS.filter(d=>!IVDOC||d.name===IVDOC).forEach(d=>{const ts=TOPICS.filter(t=>t.doc===d.name);if(!ts.length)return;const r=ts.filter(t=>INTV[t.id]).length;
+    const box=el('section',{class:'card iv-sub'},el('div',{class:'card-h'},el('span',{class:'dot',style:`background:var(${d.v})`}),el('h2',{text:d.name}),el('span',{class:'muted',text:`${r}/${ts.length} ready`}),
+      el('button',{class:'btn sm ghost',onclick:()=>{const all=ts.every(t=>IVSEL.has(t.id));ts.forEach(t=>all?IVSEL.delete(t.id):IVSEL.add(t.id));render();}},ts.every(t=>IVSEL.has(t.id))?'Unselect all':'Select all')));
+    ts.forEach(t=>{const cb=el('input',{type:'checkbox'});cb.checked=IVSEL.has(t.id);cb.onchange=()=>{cb.checked?IVSEL.add(t.id):IVSEL.delete(t.id);render();};const iv=INTV[t.id];
+      const doing=IQ&&IQ.running&&IQ.ids[IQ.i]===t.id;
+      box.append(el('div',{class:'iv-row'},el('label',{class:'iv-cb'},cb),el('button',{class:'iv-t',onclick:()=>go(t.id,'interview')},t.title.replace(/^FINALE:\s*/,'Finale: ')),
+        doing?el('span',{class:'pill',text:'Writing…'}):iv?el('span',{class:'pill good',text:`✓ ${iv.questions.length} question${iv.questions.length===1?'':'s'}`}):el('span',{class:'pill',text:'Not yet'})));});
+    w.append(box);});
+  m.replaceChildren(w);}
+const IVOPEN={};
+function interviewTab(t,w){const iv=INTV[t.id];const isBusy=IQ&&IQ.running&&IQ.ids[IQ.i]===t.id;
+  if(!iv){w.append(el('section',{class:'card iv-empty'},el('h3',{text:'Interview questions for this topic'}),
+      el('p',{class:'muted',text:'AI writes about 6 questions a real interviewer might ask a technical project manager on this topic — at least 2 scenario-based — with model answers, key points and likely follow-ups.'}),
+      isBusy?el('p',{},el('span',{class:'spin'}),' Writing questions…'):aiReady()?el('button',{class:'btn primary',disabled:!!(IQ&&IQ.running),onclick:()=>runIntvQueue([t.id])},'✦ Generate interview questions'):el('button',{class:'btn',onclick:()=>{openAI('',t.id);renderAI('settings');}},'Add AI key'),
+      el('button',{class:'btn ghost',onclick:()=>goInterview()},'Open interview prep for all topics')));return;}
+  const allOpen=!!IVOPEN.__all;
+  w.append(el('div',{class:'iv-head'},el('span',{class:'muted',text:`${iv.questions.length} question${iv.questions.length===1?'':'s'} · ${iv.questions.filter(q=>q.type==='scenario').length} scenario-based`}),
+    el('button',{class:'btn sm ghost',onclick:()=>{IVOPEN.__all=!allOpen;Object.keys(IVOPEN).forEach(k=>{if(k!=='__all')delete IVOPEN[k];});render();}},allOpen?'Hide all answers':'Show all answers'),
+    el('button',{class:'btn sm ghost',disabled:!!(IQ&&IQ.running),onclick:async()=>{if(await ask('Regenerate interview questions?','All questions for this topic will be replaced.','Regenerate'))runIntvQueue([t.id]);}},isBusy?'Writing…':'↻ Regenerate'),
+    el('button',{class:'btn sm ghost',onclick:()=>goInterview()},'All topics')));
+  iv.questions.forEach((q,i)=>{const key=t.id+':'+i;const open=IVOPEN[key]??allOpen;
+    const ctx=`Interview question (${q.type}, ${q.level}) on “${t.title}”: ${q.q}\nModel answer: ${q.answer}\nKey points: ${q.points.join('; ')}`;
+    const mine=el('textarea',{class:'field iv-mine',rows:'3',placeholder:'Type how you would answer, then get AI feedback…'});
+    const card=el('div',{class:'iv-q'},el('div',{class:'sv-top'},el('span',{class:'sv-n',text:String(i+1)}),el('span',{class:'pill '+(q.type==='scenario'?'scen':''),text:q.type==='scenario'?'Scenario':'Concept'}),el('span',{class:'pill '+q.level,text:q.level})),
+      el('div',{class:'iv-text',text:q.q}));
+    if(open){card.append(el('div',{class:'iv-ans'},el('h5',{text:'Model answer'}),el('p',{text:q.answer}),
+      q.points.length?el('div',null,el('h5',{text:'What the interviewer listens for'}),el('ul',null,...q.points.map(p=>el('li',{text:p})))):null,
+      q.followups.length?el('div',null,el('h5',{text:'Likely follow-ups — tap to discuss with AI'}),el('div',{class:'chips'},...q.followups.map(f=>el('button',{class:'chip',onclick:()=>{openAI(ctx,t.id);sendAI(`The interviewer follows up with: “${f}” How should I answer this? Give a strong answer in simple words with an example.`);}},f)))):null));}
+    card.append(el('div',{class:'sv-a'},el('button',{class:'btn sm',onclick:()=>{IVOPEN[key]=!open;render();}},open?'Hide answer':'Show model answer'),
+      el('button',{class:'btn sm ai-btn',onclick:()=>{openAI(ctx,t.id);sendAI('Help me prepare for this interview question. Explain the idea behind it simply, then give me a strong, structured answer I could say in about one minute, with a real banking or fintech example.');}},'✦ Discuss with AI')),
+      el('details',{class:'iv-practice'},el('summary',{text:'Practise your answer'}),mine,el('button',{class:'btn sm ai-btn',onclick:()=>{const a=mine.value.trim();if(!a){toast('Type your answer first');return;}openAI(ctx,t.id);sendAI(`Here is my answer to this interview question:\n\n“${a}”\n\nScore it out of 10, say what was good, what was missing compared with the key points, and give an improved version in simple words.`);}},'✦ Get AI feedback')));
+    w.append(card);});}
+
 // excel
 function qRows(set,ans){return set.questions.map((q,i)=>{const r={'Topic ID':set.topic,'Topic':set.title,'Document':set.doc,'Set':set.set,'Q#':i+1,'Type':q.type==='scenario'?'Scenario':'Concept','Question':q.q,'A':q.options[0],'B':q.options[1],'C':q.options[2],'D':q.options[3],'Correct answer':L[q.answer],'Explanation':q.explanation};
   if(ans){r['Your answer']=ans[i]==null?'':L[ans[i]];r['Result']=ans[i]===q.answer?'Correct':'Wrong';}return r;});}
@@ -2316,9 +2432,10 @@ $('#dlAll').addEventListener('click',()=>{const wb=XLSX.utils.book_new();
 applyCustom();{const h=location.hash.slice(1);if(h&&TOPICS.some(t=>t.id===h))current=h;}
 if(location.hash==='#import')view='import';
 else if(location.hash==='#starred')view='starred';
+else if(location.hash==='#interview')view='interview';
 else if(location.hash==='#timetable'&&PS.enabled)view='plan';
 else if(!location.hash||location.hash==='#home'||location.hash==='#timetable')view='home';
-else if(!TOPICS.some(t=>t.id===location.hash.slice(1))&&location.hash!=='#starred'&&location.hash!=='#import')view='home';
+else if(!TOPICS.some(t=>t.id===location.hash.slice(1))&&location.hash!=='#starred'&&location.hash!=='#import'&&location.hash!=='#interview')view='home';
 renderList();render();renderNav();initRuntime();
 })();
 </script>
