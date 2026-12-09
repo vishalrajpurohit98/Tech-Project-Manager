@@ -142,6 +142,15 @@ topic. Turn it off to hide all of it; your data is kept.
   and your weakest chapters.
 - **Focus mode** (button on a chapter, or press F; Esc to leave) hides everything but the notes. The app
   remembers where you stopped reading and offers *Continue reading*.
+- **Why not the others**: after each answer, every wrong option shows one line on why it is wrong, with
+  your own pick marked. All 960 questions have these lines (the `whyWrong` field in `data/questions.json`).
+- **Quick cards**: Home or Progress → *Quick cards*. About 12 cards from the *Remember this* boxes of the
+  chapters you have learned, for a 5-minute session; the ones you miss come back first. Swipe or use the
+  arrow keys.
+- **Find in notes**: search in the sidebar, then click a chapter to jump to the first match with every
+  match highlighted; or press `/` (or *🔍 Find*) inside a chapter. Enter / Shift+Enter move between matches.
+- The Timetable tab shows the **time left today** (for example *1h 20m*), and the Android app gives a
+  light buzz on right and wrong answers.
 
 ## Notes on data
 
@@ -163,8 +172,8 @@ publishes `StudyHub.apk` on the repository's **Releases** page under the tag `ap
 - It runs on every push to `main` that changes the app, and can be started by hand from
   **Actions → Build Android APK → Run workflow**.
 - On the phone: open the Releases page, download `StudyHub.apk`, open it and allow installing from the browser.
-- The app carries its own copy of the notes and tests, so it works offline. Diagrams, AI features and
-  Excel/Word export still need the internet.
+- The app carries its own copy of the notes, tests, diagram engine and export libraries, so notes,
+  diagrams, tests and Word/PDF/Excel downloads all work offline. Only the AI features need the internet.
 
 **What works differently in the app**
 
@@ -197,6 +206,7 @@ In the repository: **Settings → Secrets and variables → Actions → New repo
 - `ANDROID_KEYSTORE_BASE64`: the base64 text
 - `ANDROID_KEYSTORE_PASSWORD`: the password you typed (use the same one for the key)
 
-Keep `studyhub.jks` safe and never commit it.
+Keep `studyhub.jks` safe and never commit it. The first signed build will not install over a debug build,
+so uninstall the old app one last time; every later build then updates in place.
 
 The wrapper settings (app name, app id) are in `android-app/capacitor.config.json`.

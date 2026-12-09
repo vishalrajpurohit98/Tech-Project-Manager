@@ -45,6 +45,23 @@ jobs:
           cp -r icons android-app/www/
           cp icons/icon-512.png android-app/assets/logo.png
 
+      - name: Bundle the libraries so export, import and diagrams work offline
+        working-directory: android-app/www
+        run: |
+          mkdir -p vendor
+          # every https://...js the app loads from a CDN is downloaded once and served from inside the app
+          grep -o 'https://\(cdnjs\.cloudflare\.com\|cdn\.jsdelivr\.net\)/[A-Za-z0-9./_@-]*\.js' index.html | sort -u > /tmp/libs.txt
+          cat /tmp/libs.txt
+          test -s /tmp/libs.txt
+          while read -r url; do
+            name=$(echo "$url" | sed -E 's#https://[^/]+/##; s#[/@]#_#g')
+            curl -fsSL --retry 3 "$url" -o "vendor/$name"
+            test -s "vendor/$name"
+            sed -i "s#$url#vendor/$name#g" index.html
+          done < /tmp/libs.txt
+          ls -la vendor
+          if grep -q 'https://\(cdnjs\.cloudflare\.com\|cdn\.jsdelivr\.net\)/[^"]*\.js' index.html; then echo "::error::a CDN script was left in index.html"; exit 1; fi
+
       - name: Create the Android project
         working-directory: android-app
         run: |
