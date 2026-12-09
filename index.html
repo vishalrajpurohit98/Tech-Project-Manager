@@ -903,10 +903,79 @@ html#mbs#mbs#mbs .notes-body .sec.sec-rem li{padding-left:30px;margin:12px 0;lin
 html#mbs#mbs#mbs .notes-body .sec.sec-rem li::before{content:"✔";background:none;width:auto;height:auto;left:4px;top:0;color:var(--nc);font-weight:800}
 html#mbs#mbs#mbs .notes-body .sec.sec-rem li strong{background:none;padding:0;font-weight:800}
 </style>
+<style id="study-plus">
+/* revision check */
+html#mbs#mbs .wrap.rev{max-width:820px}
+html#mbs#mbs .wrap.rev .notes-body{margin:18px 0}
+html#mbs#mbs .rev-go{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+html#mbs#mbs .rev-go p{margin:4px 0 0}
+html#mbs#mbs .rev-go .row{display:flex;gap:8px;flex-wrap:wrap}
+html#mbs#mbs .pill.good{background:var(--good-soft,#E5F6EE);color:var(--good,#12996B)}
+html#mbs#mbs .pi-a{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+html#mbs#mbs .pi-a .btn.primary{border:0;background:var(--accent);color:var(--accent-ink)}
+
+/* progress */
+html#mbs#mbs .wrap.progress .card-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+html#mbs#mbs .wrap.progress .card-h h2{font-size:18px;margin:0}
+html#mbs#mbs .pg-acts{display:grid;grid-template-columns:1fr 1fr;gap:0}
+html#mbs#mbs .pg-act{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:4px 18px}
+html#mbs#mbs .pg-act + .pg-act{border-left:1px solid var(--line-soft,var(--line))}
+html#mbs#mbs .pg-act:first-child{padding-left:0}
+html#mbs#mbs .pg-act p{margin:4px 0 0}
+html#mbs#mbs .pg-act .btn{flex:none}
+html#mbs#mbs .pg-row{display:grid;grid-template-columns:12px minmax(0,1fr) 150px 56px;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line-soft,var(--line))}
+html#mbs#mbs .pg-row:first-of-type{border-top:0}
+html#mbs#mbs .pg-dot{width:12px;height:12px;border-radius:50%;background:var(--c)}
+html#mbs#mbs .pg-name{display:flex;flex-direction:column;min-width:0}
+html#mbs#mbs .pg-name strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html#mbs#mbs .pg-score{font-weight:800;font-size:17px;text-align:right;color:var(--muted)}
+html#mbs#mbs .pg-score.good{color:var(--good)}html#mbs#mbs .pg-score.ok{color:var(--warn)}html#mbs#mbs .pg-score.bad{color:var(--bad)}
+html#mbs#mbs .spark{width:150px;height:40px;display:block}
+html#mbs#mbs .spark .sp-l{fill:none;stroke:var(--c);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+html#mbs#mbs .spark .sp-d{fill:var(--c)}
+html#mbs#mbs .spark .sp-70{stroke:var(--line);stroke-dasharray:3 3;stroke-width:1}
+html#mbs#mbs .pg-weak{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line-soft,var(--line))}
+html#mbs#mbs .pg-weak:first-of-type{border-top:0}
+html#mbs#mbs .pg-weak .row{display:flex;gap:6px;flex:none}
+html#mbs#mbs .pg-stack{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--surface-2);margin:8px 0 10px}
+html#mbs#mbs .pg-stack i{display:block;height:100%}
+html#mbs#mbs .pg-legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--muted)}
+html#mbs#mbs .pg-legend span{display:inline-flex;align-items:center;gap:6px}
+html#mbs#mbs .pg-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+html#mbs#mbs .s-on{background:var(--good)}html#mbs#mbs .s-late{background:var(--warn)}html#mbs#mbs .s-over{background:var(--bad)}html#mbs#mbs .s-up{background:var(--line)}
+html#mbs#mbs .stat.bad .s-s{color:var(--bad);font-weight:700}
+@media (max-width:700px){
+  html#mbs#mbs .pg-acts{grid-template-columns:1fr}
+  html#mbs#mbs .pg-act{padding:12px 0}
+  html#mbs#mbs .pg-act + .pg-act{border-left:0;border-top:1px solid var(--line-soft,var(--line))}
+  html#mbs#mbs .pg-row{grid-template-columns:12px minmax(0,1fr) 46px;grid-template-areas:"d n s" ". k k"}
+  html#mbs#mbs .pg-row .spark{grid-column:2 / 4;width:100%;max-width:260px}
+  html#mbs#mbs .pg-weak{flex-direction:column;align-items:flex-start}
+}
+
+/* reading progress, resume chip, focus mode */
+#readBar{position:fixed;left:0;right:0;top:0;height:3px;z-index:60;pointer-events:none}
+#readBar i{display:block;height:100%;width:0;background:var(--accent);transition:width .15s linear}
+html#mbs#mbs .resume{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;margin:0 0 14px;border-radius:14px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));font-size:14px}
+html#mbs#mbs .resume span{flex:1;min-width:180px}
+body.focus .topbar,body.focus .sidebar,body.focus .modenav,body.focus #scrim,body.focus .tplan,body.focus .mine,body.focus .ntools,body.focus .seg,body.focus .pager,body.focus .resume{display:none!important}
+body.focus .layout{grid-template-columns:minmax(0,1fr)!important}
+body.focus main .wrap{max-width:780px!important;padding-top:40px}
+body.focus{padding-bottom:0!important}
+html#mbs#mbs .focus-exit{position:fixed;top:14px;right:16px;z-index:70;box-shadow:var(--shadow);background:var(--surface);border:1px solid var(--line)}
+/* Bottom bar on phones: four tabs, icon above label so all fit */
+@media (max-width:760px){
+  html#mbs#mbs .modenav{gap:2px!important;padding-left:4px!important;padding-right:4px!important}
+  html#mbs#mbs .modenav button{flex:1 1 0!important;min-width:0!important;flex-direction:column!important;gap:3px!important;padding:7px 2px!important;font-size:11.5px!important;line-height:1.1;position:relative}
+  html#mbs#mbs .modenav button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  html#mbs#mbs .modenav button svg{width:20px!important;height:20px!important}
+  html#mbs#mbs .modenav button .badge{position:absolute!important;top:2px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px!important;font-size:10.5px!important;line-height:17px!important;margin:0!important}
+}
+</style>
 </head>
 <body>
 <header class="topbar">
-  <button class="iconbtn menu-btn" id="menuBtn" aria-label="Show topics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <button class="iconbtn menu-btn" id="menuBtn" aria-label="Show chapters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <div class="logo"><i>S</i>Study Hub</div>
   <div class="spacer"></div>
   <span class="overall" id="overall"></span>
@@ -917,7 +986,7 @@ html#mbs#mbs#mbs .notes-body .sec.sec-rem li strong{background:none;padding:0;fo
 <div class="layout">
   <aside class="sidebar" id="sidebar">
     <div class="side-head">
-      <input class="field" id="search" type="search" placeholder="Search topics" aria-label="Search topics">
+      <input class="field" id="search" type="search" placeholder="Search chapters" aria-label="Search chapters">
       <select class="field" id="docSel" aria-label="Filter by document"></select>
       <button class="btn sm ghost side-imp" id="sideImp" type="button" title="Import notes from Word">＋ Import Word</button>
       <button class="btn sm ghost side-imp" id="sideIv" type="button">🎤 Interview prep</button>
@@ -1012,11 +1081,11 @@ function renderAuth(){let btn=document.getElementById('authBtn');
   if(FB.error){btn.textContent='Sync off';btn.title='Firebase failed to load. Check config.js';return;}
   if(!FB.ready){btn.textContent='…';return;}
   if(!FB.user){btn.append(el('span',{text:'Sign in'}));btn.title='Sign in with Google to sync across devices';
-    btn.onclick=async()=>{const p=new FB.A.GoogleAuthProvider();try{await FB.A.signInWithPopup(FB.auth,p);}catch(e){if(e&&/popup-blocked|operation-not-supported/.test(e.code||''))await FB.A.signInWithRedirect(FB.auth,p);else if(e&&/unauthorized-domain/.test(e.code||''))tell('One more setting needed',`In Firebase: Authentication → Settings → Authorized domains → Add domain → ${location.hostname}`);else if(e&&/popup-closed|cancelled-popup/.test(e.code||''))return;else tell('Sign-in failed',(e&&e.message)||'Please try again.');}};return;}
+    btn.onclick=async()=>{if(isNative()){emailSignIn();return;}const p=new FB.A.GoogleAuthProvider();try{await FB.A.signInWithPopup(FB.auth,p);}catch(e){if(e&&/popup-blocked|operation-not-supported/.test(e.code||''))await FB.A.signInWithRedirect(FB.auth,p);else if(e&&/unauthorized-domain/.test(e.code||''))tell('One more setting needed',`In Firebase: Authentication → Settings → Authorized domains → Add domain → ${location.hostname}`);else if(e&&/popup-closed|cancelled-popup/.test(e.code||''))return;else tell('Sign-in failed',(e&&e.message)||'Please try again.');}};return;}
   const u=FB.user;btn.append(u.photoURL?el('img',{src:u.photoURL,alt:'',class:'avatar',referrerpolicy:'no-referrer'}):el('span',{class:'avatar',text:(u.displayName||u.email||'U')[0].toUpperCase()}),
     el('span',{class:'dl-label',text:FB.syncing?'Syncing…':'Synced'}));
   btn.title=`Signed in as ${u.email||u.displayName}`;
-  btn.onclick=async()=>{if(await ask('Signed in',`${u.email||u.displayName}\nYour progress syncs to your Firebase account. Sign out on this device?`,'Sign out')){await FB.A.signOut(FB.auth);toast('Signed out');}};}
+  btn.onclick=async()=>{if(!isNative()){accountMenu(u);return;}if(await ask('Signed in',`${u.email||u.displayName}\nYour progress syncs to your Firebase account. Sign out on this device?`,'Sign out')){await FB.A.signOut(FB.auth);toast('Signed out');}};}
 
 // theme
 const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
@@ -1038,17 +1107,17 @@ const isWeak=t=>weakSets(t).length>0;
 const PLAIN={};TOPICS.forEach(t=>{PLAIN[t.id]=t.notes.split('\n').filter(l=>!/From your notes/i.test(l)).map(l=>plain(l.replace(/^@@\w+\|/,'').replace(/^##\s*(STEP\s+\d+\s*)?(NEW\s+|EXTRA\s+)?/i,'').replace(/^■\s*/,'').replace(/\|/g,' '))).join(' ');});
 function topicText(t){const r=store.notes[t.id]||{};let base=PLAIN[t.id];if(r.html){const d=new DOMParser().parseFromString('<div>'+r.html+'</div>','text/html');base=d.body.textContent;let notes=[...d.querySelectorAll('mark[data-note]')].map(m=>m.getAttribute('data-note')).join(' ');base+=' '+notes;}return (base+' '+(r.mine||'')).replace(/\s+/g,' ');}
 function snippet(text,q){const i=text.toLowerCase().indexOf(q);if(i<0)return null;const a=Math.max(0,i-40),b=Math.min(text.length,i+q.length+60);return{pre:(a>0?'…':'')+text.slice(a,i),hit:text.slice(i,i+q.length),post:text.slice(i+q.length,b)+(b<text.length?'…':'')};}
-function updateOverall(){const n=TOPICS.filter(t=>SETS.some(s=>best(setKey(t.id,s.n))!=null)).length;$('#overall').textContent=`${n} of ${TOPICS.length} topics practised`;}
+function updateOverall(){const n=TOPICS.filter(t=>SETS.some(s=>best(setKey(t.id,s.n))!=null)).length;$('#overall').textContent=`${n} of ${TOPICS.length} chapters practised`;}
 
 // sidebar
 const ds=$('#docSel');
 function rebuildDocSel(){const v=ds.value;ds.replaceChildren(el('option',{value:''},'All documents'),el('option',{value:'__weak'},'Needs review (score below 70%)'),el('option',{value:'__star'},'★ Starred'),...DOCS.map(d=>el('option',{value:d.name},d.name+(d.custom?' (imported)':''))));ds.value=[...ds.options].some(o=>o.value===v)?v:'';if(ds.value!==v)filterDoc=ds.value;}
 rebuildDocSel();
 ds.addEventListener('change',e=>{filterDoc=e.target.value;renderList();});
-$('#search').setAttribute('placeholder','Search topics and notes');
+$('#search').setAttribute('placeholder','Search chapters and notes');
 $('#search').addEventListener('input',e=>{query=e.target.value;renderList();});
 function closeMenu(){$('#sidebar').classList.remove('open');$('#scrim').classList.remove('open');}
-function setSidebar(collapsed){document.body.classList.toggle('side-off',collapsed);lsSet('sh-side-off',collapsed);const b=$('#menuBtn');b.setAttribute('aria-label',collapsed?'Show topic list':'Hide topic list');b.title=collapsed?'Show topic list ( [ )':'Hide topic list ( [ )';}
+function setSidebar(collapsed){document.body.classList.toggle('side-off',collapsed);lsSet('sh-side-off',collapsed);const b=$('#menuBtn');b.setAttribute('aria-label',collapsed?'Show chapter list':'Hide chapter list');b.title=collapsed?'Show chapter list ( [ )':'Hide chapter list ( [ )';}
 $('#menuBtn').addEventListener('click',()=>{if(innerWidth>900){setSidebar(!document.body.classList.contains('side-off'));return;}$('#sidebar').classList.toggle('open');$('#scrim').classList.toggle('open');});
 setSidebar(!!lsGet('sh-side-off',false));
 addEventListener('keydown',e=>{const tg=(e.target.tagName||'').toLowerCase();if(tg==='input'||tg==='textarea'||e.target.isContentEditable||e.ctrlKey||e.metaKey)return;if(e.key==='['&&innerWidth>900&&!document.body.classList.contains('reading')){setSidebar(!document.body.classList.contains('side-off'));}});
@@ -1064,7 +1133,7 @@ function matches(t,q){if(!q)return true;if((t.title+' '+t.id).toLowerCase().incl
 function renderList(){
   const q=query.trim().toLowerCase(),list=$('#list');list.replaceChildren();
   const weak=TOPICS.filter(t=>isWeak(t)&&matches(t,q));
-  if(filterDoc==='__star'){const st=TOPICS.filter(t=>isStarT(t.id)&&matches(t,q));list.append(el('div',{class:'group weakg star'},`★ Starred topics (${st.length})`));st.forEach(t=>list.append(itemFor(t,q)));if(!st.length)list.append(el('p',{class:'empty',text:'No starred topics yet — tap ☆ next to a topic title.'}));
+  if(filterDoc==='__star'){const st=TOPICS.filter(t=>isStarT(t.id)&&matches(t,q));list.append(el('div',{class:'group weakg star'},`★ Starred chapters (${st.length})`));st.forEach(t=>list.append(itemFor(t,q)));if(!st.length)list.append(el('p',{class:'empty',text:'No starred chapters yet — tap ☆ next to a chapter title.'}));
     const nq=Object.keys(STARS.questions).length;list.append(el('button',{class:'item star-q',onclick:goStarred},el('span',{class:'tw'},el('span',{class:'t',text:`★ Starred questions (${nq})`}))));updateOverall();return;}
   if(filterDoc==='__weak'){list.append(el('div',{class:'group weakg'},'Needs review'));weak.forEach(t=>list.append(itemFor(t,q)));if(!weak.length)list.append(el('p',{class:'empty',text:'Nothing to review — all latest scores are 70% or higher.'}));updateOverall();return;}
   if(weak.length&&!q){list.append(el('div',{class:'group weakg'},`Needs review (${weak.length})`));weak.forEach(t=>list.append(itemFor(t,q)));}
@@ -1076,7 +1145,7 @@ function renderList(){
       el('span',{class:'dot',style:`background:var(${d.v})`}),el('span',{class:'gname',text:d.name}),el('span',{class:'gcount',text:`${pr}/${all.length}`}),el('span',{class:'caret',text:col?'▸':'▾'})));
     if(!col) for(const t of ts) list.append(itemFor(t,q));
   }
-  if(!list.children.length) list.append(el('p',{class:'empty',text:'No topics or notes match your search.'}));
+  if(!list.children.length) list.append(el('p',{class:'empty',text:'No chapters or notes match your search.'}));
   if(!q)planSidebar(list);
   updateOverall();
 }
@@ -1136,7 +1205,7 @@ function modal({title,body,input,inputValue='',buttons}){return new Promise(res=
   setTimeout(()=>(field||box.querySelector('.btn.primary')||box).focus(),30);});}
 const ask=(t,b,ok='OK')=>modal({title:t,body:b,buttons:[{label:'Cancel',value:false},{label:ok,value:true,primary:true}]});
 const tell=(t,b)=>modal({title:t,body:b,buttons:[{label:'OK',value:true,primary:true}]});
-async function saveBlob(filename,blob){
+async function saveBlob(filename,blob){if(isNative())return nativeSave(filename,blob);
   if(!downloads){if(HOSTED){tell('Download not available','Downloads aren’t available here.');return false;}
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);return true;}
   try{await downloads.save({filename,data:blob});return true;}
@@ -1284,18 +1353,18 @@ async function reviewSet(t,s){const k=setKey(t.id,s.n);
   await modal({title:`Review Set ${s.n} · ${s.name}`,body:box,buttons:[{label:'Done',value:true,primary:true}]});render();}
 
 // views
-function render(){ if(typeof TP!=='undefined'&&TP&&(view!=='topic'||tab!=='notes'||current!==TP.id))stopListen(); if(view==='quiz'&&quiz) return quiz.done?renderResult():renderQuestion(); if(view==='starred') return renderStarred(); if(view==='interview') return renderInterviewHub(); if(view==='setview'&&SV) return renderSetView(); if(view==='home') return renderHome(); if(view==='import') return renderImport(); if(view==='plan'&&PS.enabled) return renderPlan(); if(view==='plan')view='topic'; renderTopic(); }
+function render(){if(view!=='topic')exitFocus(true); if(typeof TP!=='undefined'&&TP&&(view!=='topic'||tab!=='notes'||current!==TP.id))stopListen(); if(view==='quiz'&&quiz) return quiz.done?renderResult():renderQuestion(); if(view==='starred') return renderStarred(); if(view==='interview') return renderInterviewHub(); if(view==='setview'&&SV) return renderSetView(); if(view==='progress') return renderProgress(); if(view==='revise'&&RV) return renderRevise(); if(view==='home') return renderHome(); if(view==='import') return renderImport(); if(view==='plan'&&PS.enabled) return renderPlan(); if(view==='plan')view='topic'; renderTopic(); afterTopic(); }
 function header(t){
   return [el('div',{class:'meta'},
       el('span',{class:'pill doc',style:`--c:var(${docVar(t.doc)})`},el('span',{class:'dot',style:`background:var(${docVar(t.doc)})`}),t.doc),
       el('span',{class:'pill '+t.diff,text:t.diff}),
-      starBtn(isStarT(t.id),()=>{toggleStarT(t.id);return isStarT(t.id);},'Star topic'),
+      starBtn(isStarT(t.id),()=>{toggleStarT(t.id);return isStarT(t.id);},'Star chapter'),
       t.custom?el('span',{class:'pill',text:'Imported'}):null,
       t.custom?el('button',{class:'btn sm ghost',onclick:()=>manageCustom(t)},'⋯ Manage'):null,
       isWeak(t)?el('span',{class:'pill weak',text:'Needs review'}):null),
     el('h1',{text:t.title.replace(/^FINALE:\s*/,'')}),
     (()=>{const ts=TOPICS.filter(x=>x.doc===t.doc);const i=ts.findIndex(x=>x.id===t.id);const words=(PLAIN[t.id]||'').split(/\s+/).length;
-      return el('p',{class:'tmeta'},`Topic ${i+1} of ${ts.length} · about ${Math.max(2,Math.round(words/200))} min read`);})()];
+      return el('p',{class:'tmeta'},`Chapter ${i+1} of ${ts.length} · about ${Math.max(2,Math.round(words/200))} min read`);})()];
 }
 function renderTopic(){
   const t=TOPICS.find(x=>x.id===current), m=$('#main'), w=el('div',{class:'wrap'});
@@ -1316,10 +1385,10 @@ function renderTopic(){
     body.style.zoom=String(lsGet('sh-fs',1));
     const editBtn=el('button',{class:'btn sm',onclick:()=>{editing=!editing;body.contentEditable=editing?'true':'false';editBtn.classList.toggle('on',editing);editBtn.textContent=editing?'Done editing':'Edit notes';if(editing)body.focus();else{saveBody(t.id,body);render();}}},'Edit notes');
     const tools=el('div',{class:'ntools'},editBtn,
-      rec.html?el('button',{class:'btn sm ghost',onclick:async()=>{if(await ask('Reset to original notes?','Your edits, highlights, notes and added flows for this topic will be removed. Your “My notes” box is kept.','Reset')){delete noteRec(t.id).html;persistNote(t.id,true);render();}}},'Reset to original'):null,
+      rec.html?el('button',{class:'btn sm ghost',onclick:async()=>{if(await ask('Reset to original notes?','Your edits, highlights, notes and added flows for this chapter will be removed. Your “My notes” box is kept.','Reset')){delete noteRec(t.id).html;persistNote(t.id,true);render();}}},'Reset to original'):null,
       rec.html?el('span',{class:'edited',text:'Edited'}):null,
       el('button',{class:'btn sm ai-btn',onclick:()=>openAI('',t.id)},'✦ Ask AI'),
-      el('button',{class:'btn sm book-btn',onclick:()=>openReader(t.id),title:'Read like a book (B)'},'📖 Book view'),
+      el('button',{class:'btn sm book-btn',onclick:()=>openReader(t.id),title:'Read like a book (B)'},'📖 Book view'),el('button',{class:'btn sm',onclick:toggleFocus,title:'Hide menus while reading (F)'},'⛶ Focus'),
       el('button',{class:'btn sm',onclick:startListen,title:'Read the notes aloud'},'🔊 Listen'),
       el('button',{class:'btn sm',onclick:()=>openCards('topic'),title:'Flip-card revision'},'🃏 Flashcards'),
       el('button',{class:'btn sm',onclick:()=>openFlowEditor(t.id)},'＋ Flow'),
@@ -1333,12 +1402,12 @@ function renderTopic(){
     w.append(el('div',{class:'mine'},el('h4',{text:'My notes'}),ta));
     const qq=query.trim().toLowerCase();
     w.append(tools);
-    if(qq.length>=2){const n=markHits(body,qq);if(n&&window.__scrollHit){window.__scrollHit=false;setTimeout(()=>{const h=body.querySelector('.hit');if(h){h.scrollIntoView({block:'center'});window.__hi=0;}},60);}if(n)w.append(el('div',{class:'hitbar'},el('span',null,el('strong',{text:n+' match'+(n>1?'es':'')}),` for “${query.trim()}” in this topic`),el('button',{class:'btn sm',onclick:()=>{const hs=[...body.querySelectorAll('.hit')];window.__hi=((window.__hi||-1)+1)%hs.length;hs[window.__hi].scrollIntoView({behavior:'smooth',block:'center'});}},'Next match'),el('button',{class:'btn sm ghost',onclick:()=>{query='';$('#search').value='';renderList();render();}},'Clear search')));}
+    if(qq.length>=2){const n=markHits(body,qq);if(n&&window.__scrollHit){window.__scrollHit=false;setTimeout(()=>{const h=body.querySelector('.hit');if(h){h.scrollIntoView({block:'center'});window.__hi=0;}},60);}if(n)w.append(el('div',{class:'hitbar'},el('span',null,el('strong',{text:n+' match'+(n>1?'es':'')}),` for “${query.trim()}” in this chapter`),el('button',{class:'btn sm',onclick:()=>{const hs=[...body.querySelectorAll('.hit')];window.__hi=((window.__hi||-1)+1)%hs.length;hs[window.__hi].scrollIntoView({behavior:'smooth',block:'center'});}},'Next match'),el('button',{class:'btn sm ghost',onclick:()=>{query='';$('#search').value='';renderList();render();}},'Clear search')));}
     w.append(body);
     const idx=TOPICS.findIndex(x=>x.id===t.id), prev=TOPICS[idx-1], next=TOPICS[idx+1];
     w.append(el('div',{class:'pager'},
       prev?el('button',{onclick:()=>go(prev.id,'notes')},el('small',{text:'Previous'}),el('span',{text:prev.title.replace(/^FINALE:\s*/,'Finale: ')})):el('span'),
-      el('button',{class:'next',onclick:()=>{tab='practice';render();window.scrollTo(0,0);}},el('small',{text:'Next'}),el('span',{text:'Test yourself on this topic'}))));
+      el('button',{class:'next',onclick:()=>{tab='practice';render();window.scrollTo(0,0);}},el('small',{text:'Next'}),el('span',{text:'Test yourself on this chapter'}))));
   } else {
     const grid=el('div',{class:'sets'});
     for(const s of SETS){
@@ -1362,7 +1431,7 @@ function renderTopic(){
     }
     w.append(grid);
     if(genMsg) w.append(el('p',{class:'hint',style:'color:var(--bad)',text:genMsg}));
-    if(SETS.some(s=>!getSet(setKey(t.id,s.n)))) w.append(el('p',{class:'hint',text:`Each set has 20 questions written by AI (${PNAME[AI.provider==='claude'||(!AI.key&&!AI.groqKey)?'claude':AI.provider]}) from this topic’s notes, then saved to your account. You can review and regenerate any question.`}));
+    if(SETS.some(s=>!getSet(setKey(t.id,s.n)))) w.append(el('p',{class:'hint',text:`Each set has 20 questions written by AI (${PNAME[AI.provider==='claude'||(!AI.key&&!AI.groqKey)?'claude':AI.provider]}) from this chapter’s notes, then saved to your account. You can review and regenerate any question.`}));
   }
   m.replaceChildren(w);
 }
@@ -1376,10 +1445,10 @@ function renderQuestion(){
   const nOk=quiz.answers.filter((x,i)=>x!=null&&x===set.questions[i].answer).length;
   const w=el('div',{class:'wrap',style:'max-width:760px'});
   w.append(el('div',{class:'qtop'},
-    el('button',{class:'btn ghost',onclick:async()=>{if(answered&&!(await ask('Leave this test?','Your answers in this attempt will be lost.','Leave')))return;view='topic';quiz=null;render();}},'✕ Exit'),
+    el('button',{class:'btn ghost',onclick:async()=>{if(answered&&!(await ask('Leave this test?','Your answers in this attempt will be lost.','Leave')))return;if(quiz.custom){const c=quiz.custom;quiz=null;c.back();return;}view='topic';quiz=null;render();}},'✕ Exit'),
     el('div',{class:'bar'},el('i',{style:`width:${answered/n*100}%`})),
     el('span',{class:'count',text:`${quiz.i+1} / ${n}`})));
-  w.append(el('div',{class:'meta'},answered?el('span',{class:'pill live'},el('b',{class:'g',text:`✓ ${nOk}`}),' ',el('b',{class:'r',text:`✗ ${answered-nOk}`})):null,el('span',{class:'pill',text:`Set ${s.n} · ${s.name}`}),el('span',{class:'pill',text:t.title.replace(/^FINALE:\s*/,'')})));
+  w.append(el('div',{class:'meta'},answered?el('span',{class:'pill live'},el('b',{class:'g',text:`✓ ${nOk}`}),' ',el('b',{class:'r',text:`✗ ${answered-nOk}`})):null,el('span',{class:'pill',text:quiz&&quiz.custom?s.name:`Set ${s.n} · ${s.name}`}),el('span',{class:'pill',text:t.title.replace(/^FINALE:\s*/,'')})));
   const card=el('div',{class:'qcard'},el('div',{class:'qc-top'},el('span',{class:'tag '+q.type,text:q.type==='scenario'?'Scenario':'Concept'}),starBtn(isStarQ(setKey(t.id,s.n),q),()=>toggleStarQ(t,s,q),'Star question')),el('p',{class:'qtext',text:q.q}));
   const opts=el('div',{class:'opts',role:'radiogroup'});
   const my=quiz.answers[quiz.i],done=my!=null;
@@ -1401,7 +1470,7 @@ async function submit(){
   const n=quiz.set.questions.length,a=quiz.answers.filter(x=>x!=null).length;
   if(a<n&&!(await ask('Submit now?',`${n-a} question${n-a>1?'s are':' is'} unanswered.`,'Submit')))return;
   const correct=quiz.answers.filter((x,i)=>x===quiz.set.questions[i].answer).length;
-  quiz.pct=Math.round(correct/n*100);quiz.correct=correct;quiz.done=true;
+  quiz.pct=Math.round(correct/n*100);quiz.correct=correct;quiz.done=true;recordAnswers(quiz);if(quiz.custom&&quiz.custom.onSubmit)quiz.custom.onSubmit(quiz);
   await saveAttempt({ts:Date.now(),date:new Date().toISOString(),key:setKey(quiz.t.id,quiz.s.n),topic:quiz.t.id,title:quiz.t.title,doc:quiz.t.doc,set:quiz.s.n,correct,total:n,pct:quiz.pct,answers:quiz.answers});
   renderList();render();window.scrollTo(0,0);
 }
@@ -1409,16 +1478,16 @@ function renderResult(){
   const{t,s,set,pct}=quiz, n=set.questions.length, m=$('#main'), w=el('div',{class:'wrap',style:'max-width:760px'});
   const sc=set.questions.map((q,i)=>({q,i})).filter(x=>x.q.type==='scenario'), scOk=sc.filter(x=>quiz.answers[x.i]===x.q.answer).length;
   const col=pct>=90?'var(--good)':pct>=70?'var(--warn)':'var(--bad)';
-  const[title,msg]=pct>=90?['Excellent','Strong understanding. Move on to your next scheduled revision.']:pct>=70?['Good work','Review the questions you missed, then retake the test in a few days.']:pct>=50?['Getting there','Re-read the notes for the points you missed and retake in 2–3 days.']:['Needs another look','Go back through the notes, then retake Set 1.'];
+  let[title,msg]=pct>=90?['Excellent','Strong understanding. Move on to your next scheduled revision.']:pct>=70?['Good work','Review the questions you missed, then retake the test in a few days.']:pct>=50?['Getting there','Re-read the notes for the points you missed and retake in 2–3 days.']:['Needs another look','Go back through the notes, then retake Set 1.'];if(quiz.custom&&quiz.custom.result)[title,msg]=quiz.custom.result(quiz);
   const C=2*Math.PI*52;
   const ring=el('div',{class:'ring'});ring.innerHTML=`<svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--surface-2)" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}"/></svg>`;
   ring.append(el('b',{text:pct+'%'}));
-  w.append(el('div',{class:'meta'},el('span',{class:'pill',text:`Set ${s.n} · ${s.name}`}),el('span',{class:'pill',text:t.title.replace(/^FINALE:\s*/,'')})));
+  w.append(el('div',{class:'meta'},el('span',{class:'pill',text:quiz&&quiz.custom?s.name:`Set ${s.n} · ${s.name}`}),el('span',{class:'pill',text:t.title.replace(/^FINALE:\s*/,'')})));
   w.append(el('div',{class:'result'},ring,el('div',null,el('h2',{text:title}),el('p',{text:msg}),
     el('div',{class:'stats'},el('span',null,el('strong',{text:`${quiz.correct}/${n}`}),' correct'),(sc.length<n?el('span',null,el('strong',{text:`${scOk}/${sc.length}`}),' scenarios'):el('span',null,el('strong',{text:`${n-quiz.correct}`}),' to review'))),
-    el('div',{class:'row'},el('button',{class:'btn primary',onclick:()=>startQuiz(t,s)},'Retake'),
-      el('button',{class:'btn',onclick:()=>downloadSet(t,s,quiz)},'Excel'),
-      el('button',{class:'btn ghost',onclick:()=>{view='topic';quiz=null;render();}},'Back to topic')))));
+    el('div',{class:'row'},el('button',{class:'btn primary',onclick:()=>quiz.custom?quiz.custom.retake():startQuiz(t,s)},'Retake'),
+      quiz.custom?null:el('button',{class:'btn',onclick:()=>downloadSet(t,s,quiz)},'Excel'),
+      el('button',{class:'btn ghost',onclick:()=>{if(quiz.custom){const c=quiz.custom;quiz=null;c.back();return;}view='topic';quiz=null;render();}},quiz.custom?(quiz.custom.backLabel||'Back'):'Back to chapter')))));
   const cb=el('input',{type:'checkbox',onchange:e=>{quiz.onlyWrong=e.target.checked;render();}}); if(quiz.onlyWrong)cb.checked=true;
   w.append(el('div',{class:'review-h'},el('h3',{text:'Review'}),el('label',{class:'toggle'},cb,'Only show mistakes')));
   let shown=0;
@@ -1699,9 +1768,9 @@ function renderAI(view){
   const t=TOPICS.find(x=>x.id===(chat&&chat.topicId));
   const body=el('div',{class:'aip-b',id:'aipBody'});
   body.append(el('div',{class:'aip-ctx'},el('div',{class:'aip-ctx-t',text:'Context: '+(t?t.title.replace(/^FINALE:\s*/,'Finale: '):'')}),
-    chat.quote?el('blockquote',{text:chat.quote.length>400?chat.quote.slice(0,400)+'…':chat.quote}):el('div',{class:'aip-ctx-n',text:'Ask anything about this topic, or select text in the notes and choose “Ask AI”.'})));
+    chat.quote?el('blockquote',{text:chat.quote.length>400?chat.quote.slice(0,400)+'…':chat.quote}):el('div',{class:'aip-ctx-n',text:'Ask anything about this chapter, or select text in the notes and choose “Ask AI”.'})));
   if(!chat.messages.length){const chips=el('div',{class:'chips'});
-    (chat.quote?['Explain this simply','Give me a real-world example','Why does this matter for a PM?','Quiz me on this']:['Summarise this topic simply','What are the key risks for a PM?','Give me a real-world example','Quiz me on this topic'])
+    (chat.quote?['Explain this simply','Give me a real-world example','Why does this matter for a PM?','Quiz me on this']:['Summarise this chapter simply','What are the key risks for a PM?','Give me a real-world example','Quiz me on this chapter'])
       .forEach(q=>chips.append(el('button',{class:'chip',onclick:()=>sendAI(q)},q)));body.append(chips);}
   chat.messages.forEach((m,i)=>body.append(msgEl(m,i)));
   const lastM=chat.messages[chat.messages.length-1];
@@ -1827,15 +1896,15 @@ $('#themeBtn').before(modBtn);
 function renderNav(){navWrap.replaceChildren();navWrap.hidden=false;document.body.classList.add('has-modenav');
   const pend=PS.enabled?PITEMS.filter(it=>effOff(it)<=todayOff()&&!isDone(it)).length:0;
   const mk=(icon,label,on,fn,badge)=>el('button',{'aria-selected':String(on),onclick:fn},svgI(icon),el('span',{text:label}),badge?el('span',{class:'badge',text:String(badge)}):null);
-  navWrap.append(mk('home','Home',view==='home',goHome),mk('book','Learn',view==='topic'||view==='quiz',goLearn),...(PS.enabled?[mk('cal','Timetable',view==='plan',goPlan,pend)]:[]));}
+  navWrap.append(mk('home','Home',view==='home',goHome),mk('book','Learn',view==='topic'||view==='quiz',goLearn),...(PS.enabled?[mk('cal','Timetable',view==='plan',goPlan,pend)]:[]),mk('chart','Progress',view==='progress',goProgress));}
 async function goPlan(){if(busy||!(await leaveQuiz()))return;view='plan';try{history.replaceState(null,'','#timetable');}catch(e){}closeMenu();renderList();renderNav();render();window.scrollTo(0,0);}
 async function openModules(){const sw=el('input',{type:'checkbox',class:'switch'});sw.checked=PS.enabled;
   const rsw=el('input',{type:'checkbox',class:'switch'});rsw.checked=REM.on;const rtime=el('input',{type:'time',class:'field rtime',value:REM.time});
-  const canRemind=CAN_SW;
+  const canRemind=CAN_SW||isNative();
   const body=el('div',null,
-    el('label',{class:'modrow'},el('div',null,el('strong',{text:'Study plan & timetable'}),el('div',{class:'hint',text:'Adds a Timetable tab with today’s new topics and revisions, a calendar and progress tracking, and shows plan status on each topic.'})),sw),
-    el('div',{class:'modrow col'},el('label',{class:'modrow inner'},el('div',null,el('strong',{text:'Daily reminder'}),el('div',{class:'hint',text:canRemind?'A notification like “Day 12: 5 new topics + 6 revisions today”. Works best in the installed app.':'Available on your GitHub site (installed app). Not available inside Claude or the offline file.'})),rsw),
-      el('div',{class:'rrow'},el('span',{class:'hint',text:'Remind me at'}),rtime,el('button',{class:'btn sm ghost',disabled:!canRemind,onclick:async()=>{const ok=await setReminder(true,rtime.value);if(ok){rsw.checked=true;const m=reminderText();try{if(SWREG)SWREG.showNotification(m.title,{body:m.body,icon:'icons/icon-192.png',tag:'sh-test'});}catch(e){}toast('Test notification sent');}}},'Send a test'))),
+    el('label',{class:'modrow'},el('div',null,el('strong',{text:'Study plan & timetable'}),el('div',{class:'hint',text:'Adds a Timetable tab with today’s new chapters and revisions, a calendar and progress tracking, and shows plan status on each chapter.'})),sw),
+    el('div',{class:'modrow col'},el('label',{class:'modrow inner'},el('div',null,el('strong',{text:'Daily reminder'}),el('div',{class:'hint',text:canRemind?'A notification like “Day 12: 1 new chapter + 2 revisions · about 40 min”. Works best in the installed app.':'Available on your GitHub site (installed app). Not available inside Claude or the offline file.'})),rsw),
+      el('div',{class:'rrow'},el('span',{class:'hint',text:'Remind me at'}),rtime,el('button',{class:'btn sm ghost',disabled:!canRemind,onclick:async()=>{const ok=await setReminder(true,rtime.value);if(ok){rsw.checked=true;const m=reminderText();try{if(isNative())nativeTestNotif(m);else if(SWREG)SWREG.showNotification(m.title,{body:m.body,icon:'icons/icon-192.png',tag:'sh-test'});}catch(e){}toast('Test notification sent');}}},'Send a test'))),
     el('div',{class:'modrow'},el('div',null,el('strong',{text:'Install as an app'}),el('div',{class:'hint',text:STANDALONE?'Installed ✓ — you’re using the app.':IOS?'iPhone/iPad: Safari → Share → “Add to Home Screen”.':'Adds Study Hub to your home screen with its own icon and full-screen view.'})),
       STANDALONE?el('span',{class:'pill good',text:'Installed'}):el('button',{class:'btn sm primary',onclick:installApp},'Install')));
   if(!canRemind){rsw.disabled=true;rtime.disabled=true;}
@@ -1845,10 +1914,10 @@ async function openModules(){const sw=el('input',{type:'checkbox',class:'switch'
   else if(planChanged)toast(PS.enabled?'Study plan enabled':'Study plan hidden');refreshPlanUI();}
 // shared item row
 function itemRow(it,opts={}){const st=itemStatus(it);
-  const cb=el('input',{type:'checkbox','aria-label':'Mark done'});cb.checked=isDone(it);cb.onchange=()=>toggleDone(it,cb.checked);
+  const cb=el('input',{type:'checkbox','aria-label':'Mark done'});cb.checked=isDone(it);cb.onchange=()=>planCheck(it,cb);
   const moved=PS.moves[it.k]!=null;
   const label=it.type==='test'?el('span',{class:'pi-t'},el('strong',{text:'Test: '}),it.text):
-    el('button',{class:'pi-t lnk2',onclick:()=>go(it.topic,it.type==='test'?'practice':'notes')},el('span',{class:'pi-id',text:it.topic}),' ',topicTitle(it.topic));
+    el('button',{class:'pi-t lnk2',onclick:()=>it.type==='rev'?startRevision(it):go(it.topic,'notes')},el('span',{class:'pi-id',text:it.topic}),' ',topicTitle(it.topic));
   return el('div',{class:'pi '+st},el('label',{class:'pi-c'},cb),
     el('div',{class:'pi-m'},label,el('div',{class:'pi-s'},
       el('span',{class:'tag '+it.type,text:it.type==='new'?'New':it.type==='rev'?'Revision':'Test'}),
@@ -1856,7 +1925,7 @@ function itemRow(it,opts={}){const st=itemStatus(it);
       opts.showDate?el('span',{text:fmtD(pAdd(PS.start,effOff(it)))}):null,
       st==='overdue'?el('span',{class:'st overdue',text:'Overdue'}):st==='done'?el('span',{class:'st done',text:'Done'}):null,
       moved?el('span',{class:'mv',text:'moved from '+fmtD(pAdd(PS.start,it.od))}):null)),
-    el('div',{class:'pi-a'},
+    el('div',{class:'pi-a'},planAction(it,st),
       opts.toToday&&st==='overdue'?el('button',{class:'btn sm',onclick:()=>{PS.moves[it.k]=todayOff();savePlan();refreshPlanUI();}},'Move to today'):null,
       el('button',{class:'btn sm ghost',onclick:()=>moveItem(it)},'Move')));}
 async function moveItem(it){const cur=pAdd(PS.start,effOff(it));
@@ -1869,11 +1938,11 @@ async function moveItem(it){const cur=pAdd(PS.start,effOff(it));
   else return;
   savePlan();toast('Moved to '+fmtD(pAdd(PS.start,effOff(it))));refreshPlanUI();}
 async function changeStart(){const inp=el('input',{type:'date',class:'field',value:PS.start});
-  const v=await modal({title:'Change plan start date',body:el('div',null,el('p',{text:'Every day in the plan shifts with the start date. Moved topics keep their position relative to the plan, and ticks are kept.'}),el('label',{text:'Start date'}),inp),buttons:[{label:'Cancel',value:null},{label:'Change',value:'ok',primary:true}]});
+  const v=await modal({title:'Change plan start date',body:el('div',null,el('p',{text:'Every day in the plan shifts with the start date. Moved chapters keep their position relative to the plan, and ticks are kept.'}),el('label',{text:'Start date'}),inp),buttons:[{label:'Cancel',value:null},{label:'Change',value:'ok',primary:true}]});
   if(v==='ok'&&inp.value){PS.start=inp.value;calMonth=null;savePlan();toast('Plan now starts '+fmtD(PS.start));refreshPlanUI();}}
 function dayGroups(off,opts={}){const items=itemsOn(off);const box=el('div',{class:'daylist'});
   if(!items.length){box.append(el('p',{class:'empty',text:'Nothing scheduled for this day.'}));return box;}
-  [['new','New topics to learn'],['rev','Revisions'],['test','Test']].forEach(([ty,lab])=>{const its=items.filter(i=>i.type===ty);if(!its.length)return;
+  [['new','New chapters to learn'],['rev','Revisions'],['test','Test']].forEach(([ty,lab])=>{const its=items.filter(i=>i.type===ty);if(!its.length)return;
     const d=its.filter(isDone).length;box.append(el('div',{class:'dg-h'},el('span',{text:lab}),el('span',{class:'dg-c',text:`${d}/${its.length}`})));its.forEach(i=>box.append(itemRow(i,opts)));});
   return box;}
 function dayStat(off){const its=itemsOn(off);const d=its.filter(isDone).length,t=todayOff();
@@ -1891,7 +1960,7 @@ function planSidebar(list){if(!PS.enabled)return;const t=todayOff();const its=it
 function topicPlanCard(t){if(!PS.enabled)return null;const its=PITEMS.filter(i=>i.topic===t.id).sort((a,b)=>effOff(a)-effOff(b));if(!its.length)return null;
   const learn=its.find(i=>i.type==='new');const revs=its.filter(i=>i.type==='rev');
   const next=revs.find(r=>!isDone(r));
-  const chip=it=>{const st=itemStatus(it);const cb=el('input',{type:'checkbox'});cb.checked=isDone(it);cb.onchange=()=>toggleDone(it,cb.checked);
+  const chip=it=>{const st=itemStatus(it);const cb=el('input',{type:'checkbox'});cb.checked=isDone(it);cb.onchange=()=>planCheck(it,cb);
     return el('label',{class:'pchip '+st+(it===next?' next':'')},cb,el('span',{text:(it.type==='new'?'Learn · ':'')+fmtD(pAdd(PS.start,effOff(it)),{day:'numeric',month:'short'})}),
       el('em',{text:st==='done'?'Done':st==='overdue'?'Overdue':st==='today'?'Today':'Pending'}));};
   const daysTo=next?effOff(next)-todayOff():null;
@@ -1909,7 +1978,7 @@ function renderPlan(){const m=$('#main'),w=el('div',{class:'wrap plan'});const t
   const pct=Math.round(dn/tot*100);
   w.append(el('div',{class:'stats'},
     statCard('Overall',pct+'%',`${dn} of ${tot} tasks`,pct),
-    statCard('New topics',`${nw.filter(isDone).length}/${nw.length}`,'learned',Math.round(nw.filter(isDone).length/nw.length*100)),
+    statCard('New chapters',`${nw.filter(isDone).length}/${nw.length}`,'learned',Math.round(nw.filter(isDone).length/nw.length*100)),
     statCard('Revisions',`${rv.filter(isDone).length}/${rv.length}`,'completed',Math.round(rv.filter(isDone).length/rv.length*100)),
     statCard('Overdue',String(over.length),over.length?'need attention':'all caught up',null,over.length?'bad':'good')));
   w.append(el('div',{class:'seg',role:'tablist'},...[['today','Today'],['calendar','Calendar'],['all','All days']].map(([k,l])=>el('button',{role:'tab','aria-selected':String(planTab===k),onclick:()=>{planTab=k;render();}},l))));
@@ -1953,7 +2022,7 @@ function renderCalendar(){const t=todayOff();const box=el('div');
       s.n?el('span',{class:'cd-c',text:`${s.d}/${s.n}`}):null,its.some(i=>i.type==='test')?el('span',{class:'cd-t',text:'Test'}):null));}
   box.append(nav,grid,el('div',{class:'legend'},...[['done','All done'],['partial','In progress'],['today','Today'],['overdue','Overdue'],['upcoming','Upcoming']].map(([c,l])=>el('span',null,el('i',{class:c}),l))));
   if(selDay!=null&&dayStat(selDay).n){box.append(el('section',{class:'card'},el('div',{class:'card-h'},el('h2',{text:`Day ${selDay+1}`}),el('span',{class:'muted',text:fmtD(pAdd(PS.start,selDay),{weekday:'long',day:'numeric',month:'long'})})),dayGroups(selDay)));}
-  else box.append(el('p',{class:'muted',text:'Select a day to see and tick its topics.'}));
+  else box.append(el('p',{class:'muted',text:'Select a day to see its chapters and revisions.'}));
   return box;}
 
 // ---------- Home dashboard & navigation
@@ -1975,14 +2044,14 @@ function renderHome(){const m=$('#main'),w=el('div',{class:'wrap home'});
   const last=TOPICS.find(t=>t.id===lsGet('sh-last',''));const weak=TOPICS.filter(isWeak);
   const nextNew=TOPICS.find(t=>!practised(t));
   w.append(el('section',{class:'hero'},el('div',null,el('p',{class:'eyebrow',text:greet()}),
-      el('h1',{text:done.length?`You’ve practised ${done.length} of ${TOPICS.length} topics`:'Welcome to your Study Hub'}),
-      el('p',{class:'lead',text:done.length?(avg!=null?`Average latest score ${avg}%. ${weak.length?weak.length+' topic'+(weak.length>1?'s need':' needs')+' another look.':'Keep the streak going!'}`:''):`${TOPICS.length} topics across ${DOCS.length} subjects, with notes, practice tests and an AI tutor.`})),
+      el('h1',{text:done.length?`You’ve practised ${done.length} of ${TOPICS.length} chapters`:'Welcome to your Study Hub'}),
+      el('p',{class:'lead',text:done.length?(avg!=null?`Average latest score ${avg}%. ${weak.length?weak.length+' chapter'+(weak.length>1?'s need':' needs')+' another look.':'Keep the streak going!'}`:''):`${TOPICS.length} chapters across ${DOCS.length} subjects, with notes, practice tests and an AI tutor.`})),
     el('div',{class:'hero-a'},last?el('button',{class:'btn primary',onclick:()=>go(last.id)},'Continue: ',last.title.replace(/^FINALE:\s*/,'')):el('button',{class:'btn primary',onclick:()=>go(TOPICS[0].id)},'Start learning'),
-      nextNew&&(!last||nextNew.id!==last.id)?el('button',{class:'btn',onclick:()=>go(nextNew.id)},'Next new topic'):null,
+      nextNew&&(!last||nextNew.id!==last.id)?el('button',{class:'btn',onclick:()=>go(nextNew.id)},'Next new chapter'):null,
       el('button',{class:'btn ghost',onclick:goImport},'＋ Import notes'),
       installEvt&&!STANDALONE?el('button',{class:'btn ghost',onclick:installApp},'📲 Install app'):null)));
   const pct=Math.round(done.length/TOPICS.length*100);
-  w.append(el('div',{class:'stats'},statCard('Topics practised',`${done.length}/${TOPICS.length}`,pct+'% complete',pct),
+  w.append(el('div',{class:'stats'},statCard('Chapters practised',`${done.length}/${TOPICS.length}`,pct+'% complete',pct),
     statCard('Average score',avg==null?'—':avg+'%','latest attempt per set',avg),
     statCard('Tests taken',String(att.length),att.length?'last '+ago(Math.max(...att.map(a=>a.ts))):'none yet',null),
     statCard('Streak',streakDays()+' day'+(streakDays()===1?'':'s'),'days in a row with study',null,streakDays()?'good':'')));
@@ -1996,16 +2065,16 @@ function renderHome(){const m=$('#main'),w=el('div',{class:'wrap home'});
     grid.append(el('button',{class:'subj2',style:`--c:var(${d.v})`,onclick:()=>go(nx.id),title:(pr.length?'Continue ':'Start ')+d.name},
       el('span',{class:'s2-ic',text:SICON[d.name]||'📘'}),
       el('span',{class:'s2-b'},el('strong',{text:d.name}),
-        el('span',{class:'s2-m',text:`${pr.length}/${ts.length} topics · ${av==null?'not started':'avg '+av+'%'}`}),
+        el('span',{class:'s2-m',text:`${pr.length}/${ts.length} chapters · ${av==null?'not started':'avg '+av+'%'}`}),
         el('span',{class:'s2-bar'},el('i',{style:`width:${Math.max(p,pr.length?4:0)}%`}))),
       el('span',{class:'s2-go'},el('span',{class:'s2-gt',text:pr.length?'Continue':'Start'}),el('span',{class:'s2-ch',text:'›'}))));});
-  {const ready=TOPICS.filter(t=>INTV[t.id]).length;w.append(el('section',{class:'card hcard ivhome'},el('div',{class:'card-h'},el('h2',{text:'🎤 Interview prep'}),el('span',{class:'muted',text:`${ready}/${TOPICS.length} topics ready`}),el('button',{class:'btn sm',onclick:()=>goInterview()},'Open')),
-    el('p',{class:'muted',text:'AI-written interview questions for each topic — model answers, follow-ups and feedback on your own answers.'})));}
+  {const ready=TOPICS.filter(t=>INTV[t.id]).length;w.append(el('section',{class:'card hcard ivhome'},el('div',{class:'card-h'},el('h2',{text:'🎤 Interview prep'}),el('span',{class:'muted',text:`${ready}/${TOPICS.length} chapters ready`}),el('button',{class:'btn sm',onclick:()=>goInterview()},'Open')),
+    el('p',{class:'muted',text:'AI-written interview questions for each chapter — model answers, follow-ups and feedback on your own answers.'})));}
   w.append(el('h3',{class:'sub',text:'Subjects'}),grid);
   const two=el('div',{class:'two'});
   const wk=el('section',{class:'card hcard'},el('div',{class:'card-h'},el('h2',{text:'Needs review'})));
   if(weak.length)wk.append(el('div',{class:'chips'},...weak.slice(0,8).map(t=>el('button',{class:'chip weak',onclick:()=>go(t.id)},t.title.replace(/^FINALE:\s*/,'')))));
-  else wk.append(el('p',{class:'muted',text:'Nothing to review — topics scoring below 70% appear here until you improve them.'}));
+  else wk.append(el('p',{class:'muted',text:'Nothing to review — chapters scoring below 70% appear here until you improve them.'}));
   const rc=el('section',{class:'card hcard'},el('div',{class:'card-h'},el('h2',{text:'Recent tests'})));
   const recent=att.filter(a=>TOPICS.some(t=>t.id===a.topic)).sort((a,b)=>b.ts-a.ts).slice(0,5);
   if(recent.length)rc.append(el('div',{class:'recent'},...recent.map(a=>el('button',{class:'rrow',onclick:()=>go(a.topic,'practice')},el('span',{class:'rt',text:(TOPICS.find(t=>t.id===a.topic)||{title:a.topic}).title.replace(/^FINALE:\s*/,'')}),
@@ -2020,7 +2089,7 @@ addEventListener('scroll',()=>toTop.classList.toggle('show',scrollY>700),{passiv
 addEventListener('keydown',e=>{const tg=(e.target.tagName||'').toLowerCase();if(tg==='input'||tg==='textarea'||e.target.isContentEditable)return;
   if(e.key.toLowerCase()==='b'&&!e.ctrlKey&&!e.metaKey&&view==='topic'&&!document.body.classList.contains('reading')&&!document.querySelector('.modal-bg')){openReader(current);return;}
   if(e.key==='/'||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')){if(view==='quiz')return;e.preventDefault();if(innerWidth<=900){$('#sidebar').classList.add('open');$('#scrim').classList.add('open');}$('#search').focus();}});
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='interview')goInterview();else if(h==='starred')goStarred();else if(h==='import')goImport();else if(h==='home')goHome();else if(h==='timetable'&&PS.enabled)goPlan();else if(TOPICS.some(t=>t.id===h)&&(h!==current||view!=='topic'))go(h);});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='progress')goProgress();else if(h==='interview')goInterview();else if(h==='starred')goStarred();else if(h==='import')goImport();else if(h==='home')goHome();else if(h==='timetable'&&PS.enabled)goPlan();else if(TOPICS.some(t=>t.id===h)&&(h!==current||view!=='topic'))go(h);});
 $('#sideImp').addEventListener('click',goImport);$('#sideIv').addEventListener('click',()=>goInterview());
 $('.logo').style.cursor='pointer';$('.logo').addEventListener('click',goHome);
 
@@ -2051,7 +2120,7 @@ async function renderFigure(f){const v=f.querySelector('.dg-view');if(!v)return;
 function hydrateDiagrams(root,id){if(!root)return;root.querySelectorAll('figure.diagram').forEach(f=>{
     if(f.classList.contains('dg-user')&&!f.querySelector('.dg-tools')){f.append(el('div',{class:'dg-tools'},
       el('button',{class:'btn sm ghost',onclick:e=>{e.stopPropagation();openFlowEditor(id,f);}},'Edit'),
-      el('button',{class:'btn sm ghost',onclick:async e=>{e.stopPropagation();if(await ask('Delete this flow?','It will be removed from this topic’s notes.','Delete')){f.remove();saveBody(id,root);toast('Flow deleted');}}},'Delete')));}
+      el('button',{class:'btn sm ghost',onclick:async e=>{e.stopPropagation();if(await ask('Delete this flow?','It will be removed from this chapter’s notes.','Delete')){f.remove();saveBody(id,root);toast('Flow deleted');}}},'Delete')));}
     renderFigure(f);});}
 function flushDiagrams(t,idx,target){(DIAG[t.id]||[]).filter(d=>d.after===idx).forEach(d=>target.append(figureEl(d)));}
 // ---- simple flow syntax → mermaid
@@ -2126,7 +2195,7 @@ function buildReaderShell(){
   vp.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea,mark,figure,.cq,table'))return;const sel=window.getSelection();if(sel&&!sel.isCollapsed)return;
     const r=vp.getBoundingClientRect();const x=(e.clientX-r.left)/r.width;if(x<0.28)turn(-1);else if(x>0.72)turn(1);else if(TOUCH)root.classList.toggle('chrome');});
   const bar=el('div',{class:'rd-prog'},el('i'));
-  const foot=el('div',{class:'rd-foot'},el('button',{class:'rd-btn sm',onclick:()=>chapter(-1),title:'Previous topic'},'‹ Prev topic'),el('span',{class:'rd-info'}),el('button',{class:'rd-btn sm',onclick:()=>chapter(1),title:'Next topic'},'Next topic ›'));
+  const foot=el('div',{class:'rd-foot'},el('button',{class:'rd-btn sm',onclick:()=>chapter(-1),title:'Previous chapter'},'‹ Prev chapter'),el('span',{class:'rd-info'}),el('button',{class:'rd-btn sm',onclick:()=>chapter(1),title:'Next chapter'},'Next chapter ›'));
   const aa=el('div',{class:'rd-pop aa-pop'});const toc=el('div',{class:'rd-pop toc-pop'});
   root.append(top,vp,bar,foot,aa,toc);document.body.append(root);
   Object.assign(R,{root,vp,content,bar,foot,aa,toc,page:0,pages:1});
@@ -2210,12 +2279,12 @@ async function syncCustom(base){try{store.customCol=base.collection('custom');co
   lsSet('sh-custom',CUSTOM);if(up.length||Object.keys(CUSTOM.subjects).length)saveCustom(up);
   if(changed){applyCustom();renderList();if(view!=='quiz')render();}}catch(e){console.warn('custom sync',e);}}
 function deleteCustomTopic(id){const t=CUSTOM.topics.find(x=>x.id===id);if(!t)return;if(store.notes[id]){store.notes[id]={html:'',mine:'',updated:new Date().toISOString()};lsSet('sh-notes',store.notes);if(store.notesCol)store.notesCol.doc(id).set(store.notes[id]).catch(()=>{});}Object.keys(store.sets).filter(k=>k.startsWith(id+'_s')).forEach(k=>{delete store.sets[k];});if(INTV[id]){delete INTV[id];lsSet('sh-interview',INTV);}lsSet('mcq-sets',store.sets);t.deleted=true;t.html='';t.updated=new Date().toISOString();saveCustom([id]);
-  applyCustom();const nx=TOPICS.find(x=>x.doc===t.doc)||TOPICS[0];current=nx.id;renderList();render();toast('Topic deleted');}
+  applyCustom();const nx=TOPICS.find(x=>x.doc===t.doc)||TOPICS[0];current=nx.id;renderList();render();toast('Chapter deleted');}
 async function manageCustom(t){const ct=CUSTOM.topics.find(x=>x.id===t.id);if(!ct)return;
   const title=el('input',{class:'field',value:ct.title});const diff=el('select',{class:'field'},...['Easy','Medium','Hard'].map(d=>el('option',{value:d},d)));diff.value=ct.diff||'Medium';
-  const v=await modal({title:'Imported topic',body:el('div',null,el('label',{text:'Title'}),title,el('label',{text:'Difficulty'}),diff,el('p',{class:'hint',style:'margin-top:10px',text:`Subject: ${ct.doc}`})),buttons:[{label:'Delete topic',value:'del'},{label:'Cancel',value:null},{label:'Save',value:'ok',primary:true}]});
+  const v=await modal({title:'Imported chapter',body:el('div',null,el('label',{text:'Title'}),title,el('label',{text:'Difficulty'}),diff,el('p',{class:'hint',style:'margin-top:10px',text:`Subject: ${ct.doc}`})),buttons:[{label:'Delete chapter',value:'del'},{label:'Cancel',value:null},{label:'Save',value:'ok',primary:true}]});
   if(v==='ok'){ct.title=title.value.trim()||ct.title;ct.diff=diff.value;ct.updated=new Date().toISOString();saveCustom([ct.id]);applyCustom();renderList();render();}
-  else if(v==='del'){if(await ask('Delete this topic?',`“${ct.title}” and its notes will be removed from your Study Hub.`,'Delete'))deleteCustomTopic(ct.id);}}
+  else if(v==='del'){if(await ask('Delete this chapter?',`“${ct.title}” and its notes will be removed from your Study Hub.`,'Delete'))deleteCustomTopic(ct.id);}}
 // ---- import wizard
 let IMP=null;
 function loadMammoth(){if(window.mammoth)return Promise.resolve(window.mammoth);return new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js';s.onload=()=>res(window.mammoth);s.onerror=()=>rej(new Error('load'));document.head.append(s);});}
@@ -2256,7 +2325,7 @@ async function splitByAI(B){const lines=B.map((b,i)=>`[${i}] ${b.t==='h'?'(H'+b.
   const sys='You organise study notes. Given numbered paragraphs from a document, split them into study topics and sections. Reply with JSON only: {"topics":[{"start":<paragraph number where the topic starts>,"title":"short topic title (max 8 words)","sections":[{"start":<number>,"title":"short section title"}]}]}. Topics must be in order, cover the whole document, and start at 0. Prefer 300–1500 words per topic. Sections are optional and must start after their topic start. Titles must be plain, clear and based on the content.';
   const txt=await aiOnce(sys,lines.join('\n'));const m=txt.match(/\{[\s\S]*\}/);if(!m)throw {msg:'The AI reply could not be read. Try again.'};
   const j=JSON.parse(m[0]);const topics=(j.topics||[]).filter(t=>Number.isInteger(t.start)&&t.start>=0&&t.start<B.length).map(t=>({start:t.start,title:String(t.title||'Untitled').slice(0,90),sections:(t.sections||[]).filter(s=>Number.isInteger(s.start)&&s.start>t.start&&s.start<B.length).map(s=>({start:s.start,title:String(s.title||'').slice(0,90)}))}));
-  topics.sort((a,b)=>a.start-b.start);if(!topics.length)throw {msg:'The AI didn’t suggest any topics. Try again.'};if(topics[0].start!==0)topics[0].start=0;
+  topics.sort((a,b)=>a.start-b.start);if(!topics.length)throw {msg:'The AI didn’t suggest any chapters. Try again.'};if(topics[0].start!==0)topics[0].start=0;
   for(let i=1;i<topics.length;i++)if(topics[i].start<=topics[i-1].start)topics.splice(i--,1);return topics;}
 function topicRange(i){const tp=IMP.topics[i];const end=i<IMP.topics.length-1?IMP.topics[i+1].start:IMP.blocks.length;return [tp.start,end];}
 function blockHtml(b){if(b.t==='p')return `<p>${b.html}</p>`;if(b.t==='list')return `<${b.tag}>${b.html}</${b.tag}>`;if(b.t==='table')return `<div class="tbl"><table>${b.html}</table></div>`;if(b.t==='img')return `<p><img src="${b.src}" alt=""></p>`;if(b.t==='h')return `<p><strong>${b.text.replace(/</g,'&lt;')}</strong></p>`;return '';}
@@ -2279,7 +2348,7 @@ async function impHandleFile(file){IMP={file:file.name,blocks:[],topics:[],mode:
     IMP.blocks=docBlocks(res.value);
     const subj=IMP.blocks.findIndex(b=>/^subject\s*:/i.test(b.text||''));if(subj>=0){const name=IMP.blocks[subj].text.replace(/^subject\s*:\s*/i,'').trim();IMP.blocks.splice(subj,1);const ex=DOCS.find(d=>d.name.toLowerCase()===name.toLowerCase());if(ex){IMP.subjectMode='existing';IMP.subject=ex.name;}else if(name){IMP.subjectMode='new';IMP.newName=name;}}
     if(!IMP.blocks.length)throw new Error('empty');
-    const h=splitByHeadings(IMP.blocks);if(h){IMP.topics=h;IMP.mode='headings';}else{IMP.topics=splitByContent(IMP.blocks);IMP.mode='content';IMP.note='No headings found in this document, so topics were suggested from the content. You can adjust them or try “Suggest with AI”.';}
+    const h=splitByHeadings(IMP.blocks);if(h){IMP.topics=h;IMP.mode='headings';}else{IMP.topics=splitByContent(IMP.blocks);IMP.mode='content';IMP.note='No headings found in this document, so chapters were suggested from the content. You can adjust them or try “Suggest with AI”.';}
     IMP.topics.forEach(t=>{t.include=true;t.diff='Medium';});IMP.loading=false;render();}
   catch(e){IMP.loading=false;IMP.error=e&&e.message==='load'?'Couldn’t load the Word reader — check your internet connection.':e&&e.message==='empty'?'This document seems to be empty.':'Couldn’t read this file. Make sure it is a .docx Word document.';render();}}
 function impResplit(mode){if(!IMP)return;IMP.note='';if(mode==='headings'){const h=splitByHeadings(IMP.blocks);if(!h){toast('This document has no headings — try another option');return;}IMP.topics=h;}else IMP.topics=splitByContent(IMP.blocks);
@@ -2287,23 +2356,23 @@ function impResplit(mode){if(!IMP)return;IMP.note='';if(mode==='headings'){const
 async function impAI(){if(!IMP)return;IMP.aiBusy=true;render();try{const t=await splitByAI(IMP.blocks);IMP.topics=t;IMP.mode='ai';IMP.open=-1;IMP.topics.forEach(x=>{x.include=true;x.diff='Medium';});IMP.note='';}
   catch(e){tell('AI suggestion didn’t work',e&&e.msg==='blocked'?(HOSTED?'This page can’t reach outside AI services from inside Claude. Use your GitHub site, or choose Claude in ✦ Ask AI → Settings.':'Couldn’t reach the AI service. Check your connection.'):(e&&e.msg)||'Please try again.');}
   IMP.aiBusy=false;render();}
-function impStartAt(bi,kind){const ti=IMP.topics.findIndex((t,i)=>{const[s,e]=topicRange(i);return bi>=s&&bi<e;});if(ti<0)return;const b=IMP.blocks[bi];const title=(b.text||'New topic').slice(0,80);
+function impStartAt(bi,kind){const ti=IMP.topics.findIndex((t,i)=>{const[s,e]=topicRange(i);return bi>=s&&bi<e;});if(ti<0)return;const b=IMP.blocks[bi];const title=(b.text||'New chapter').slice(0,80);
   if(kind==='topic'){if(IMP.topics.some(t=>t.start===bi))return;const tp=IMP.topics[ti];const moved=tp.sections.filter(s=>s.start>bi);tp.sections=tp.sections.filter(s=>s.start<bi);IMP.topics.splice(ti+1,0,{start:bi,title,sections:moved,include:true,diff:'Medium'});IMP.open=ti+1;}
   else{const tp=IMP.topics[ti];if(bi===tp.start||tp.sections.some(s=>s.start===bi))return;tp.sections.push({start:bi,title});tp.sections.sort((a,b)=>a.start-b.start);}
   render();}
 function impMerge(i){if(i<=0)return;const a=IMP.topics[i-1],b=IMP.topics[i];a.sections=a.sections.concat([{start:b.start,title:b.title}],b.sections).sort((x,y)=>x.start-y.start);IMP.topics.splice(i,1);IMP.open=i-1;render();}
 async function impCommit(){const subject=IMP.subjectMode==='new'?IMP.newName.trim():IMP.subject;if(!subject){tell('Subject needed','Type a name for the new subject.');return;}
-  const inc=IMP.topics.map((t,i)=>[t,i]).filter(([t])=>t.include);if(!inc.length){tell('Nothing selected','Tick at least one topic to add.');return;}
+  const inc=IMP.topics.map((t,i)=>[t,i]).filter(([t])=>t.include);if(!inc.length){tell('Nothing selected','Tick at least one chapter to add.');return;}
   if(IMP.subjectMode==='new'){if(DOCS.some(d=>d.name.toLowerCase()===subject.toLowerCase())){tell('Name already used','Choose “Existing subject” or a different name.');return;}CUSTOM.subjects[subject]={color:IMP.newColor};}
   const now=new Date().toISOString();const base=Date.now().toString(36);const ids=[];let order=CUSTOM.topics.length;const big=[];
   inc.forEach(([t,i],k)=>{const html=buildTopicHtml(i);const id=`U-${base}${k.toString(36)}`;ids.push(id);if(html.length>(HOSTED?240000:900000))big.push(t.title);
     CUSTOM.topics.push({id,doc:subject,title:t.title.trim()||'Untitled',diff:t.diff||'Medium',html,order:order++,source:IMP.file,created:now,updated:now});});
   saveCustom(ids);applyCustom();const first=ids[0];IMP=null;current=first;view='topic';tab='notes';try{history.replaceState(null,'','#'+first);}catch(e){}renderList();renderNav();render();window.scrollTo(0,0);
-  toast(`${ids.length} topic${ids.length>1?'s':''} added to ${subject}`);
-  setTimeout(async()=>{if(aiReady()&&await ask('Create interview questions too?',`Let AI write about 6 interview questions for each of the ${ids.length} new topic${ids.length>1?'s':''} (one topic at a time).`,'Generate now')){goInterview(ids);runIntvQueue(ids);}},big.length?1500:600);
-  if(big.length)tell('Some topics are very large',`${big.join(', ')} ${big.length>1?'are':'is'} large (mostly images) and may not sync to other devices. Consider splitting or removing images.`);}
+  toast(`${ids.length} chapter${ids.length>1?'s':''} added to ${subject}`);
+  setTimeout(async()=>{if(aiReady()&&await ask('Create interview questions too?',`Let AI write about 6 interview questions for each of the ${ids.length} new chapter${ids.length>1?'s':''} (one chapter at a time).`,'Generate now')){goInterview(ids);runIntvQueue(ids);}},big.length?1500:600);
+  if(big.length)tell('Some chapters are very large',`${big.join(', ')} ${big.length>1?'are':'is'} large (mostly images) and may not sync to other devices. Consider splitting or removing images.`);}
 function renderImport(){const m=$('#main'),w=el('div',{class:'wrap imp'});
-  w.append(el('div',{class:'meta'},el('span',{class:'pill',text:'Import'})),el('h1',{text:'Import notes from Word'}),el('p',{class:'tmeta',text:'Add your own topics to an existing subject or a new one. Everything stays in your account.'}));
+  w.append(el('div',{class:'meta'},el('span',{class:'pill',text:'Import'})),el('h1',{text:'Import notes from Word'}),el('p',{class:'tmeta',text:'Add your own chapters to an existing subject or a new one. Everything stays in your account.'}));
   if(!IMP||(!IMP.blocks.length&&!IMP.loading)){
     const inp=el('input',{type:'file',accept:'.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document',style:'display:none',onchange:e=>{const f=e.target.files[0];if(f)impHandleFile(f);}});
     const drop=el('label',{class:'imp-drop'},inp,el('div',{class:'imp-ic',text:'📄'}),el('strong',{text:'Choose a Word file (.docx)'}),el('span',{class:'muted',text:'or drag and drop it here'}));
@@ -2311,12 +2380,12 @@ function renderImport(){const m=$('#main'),w=el('div',{class:'wrap imp'});
     drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f)impHandleFile(f);});
     w.append(drop);if(IMP&&IMP.error)w.append(el('p',{class:'dg-err',text:IMP.error}));
     w.append(el('section',{class:'card tips'},el('h3',{text:'Tips for best results'}),el('ul',null,
-      el('li',{text:'Use Word’s Heading 1 style for each topic and Heading 2 for sections inside a topic.'}),
-      el('li',{text:'No headings? The app can suggest topics from the content, or with AI.'}),
+      el('li',{text:'Use Word’s Heading 1 style for each chapter and Heading 2 for sections inside a chapter.'}),
+      el('li',{text:'No headings? The app can suggest chapters from the content, or with AI.'}),
       el('li',{text:'Optional: add a first line like “Subject: API Integration” to pick the subject automatically.'}),
       el('li',{text:'Paragraphs, bullet lists, tables and images are kept.'}))));
     const mine=CUSTOM.topics.filter(t=>!t.deleted);if(mine.length){const by={};mine.forEach(t=>(by[t.doc]=by[t.doc]||[]).push(t));
-      w.append(el('section',{class:'card'},el('h3',{text:'Your imported topics'}),...Object.entries(by).map(([d,ts])=>el('div',{class:'imp-mine'},el('strong',{text:`${d} (${ts.length})`}),el('div',{class:'chips'},...ts.map(t=>el('button',{class:'chip',onclick:()=>go(t.id)},t.title)))))));}
+      w.append(el('section',{class:'card'},el('h3',{text:'Your imported chapters'}),...Object.entries(by).map(([d,ts])=>el('div',{class:'imp-mine'},el('strong',{text:`${d} (${ts.length})`}),el('div',{class:'chips'},...ts.map(t=>el('button',{class:'chip',onclick:()=>go(t.id)},t.title)))))));}
     m.replaceChildren(w);return;}
   if(IMP.loading){w.append(el('div',{class:'card'},el('p',{text:`Reading ${IMP.file}…`})));m.replaceChildren(w);return;}
   // subject
@@ -2328,7 +2397,7 @@ function renderImport(){const m=$('#main'),w=el('div',{class:'wrap imp'});
     const cols=el('div',{class:'imp-cols'},...CPAL.map(c=>el('button',{class:'imp-col'+(IMP.newColor===c?' on':''),style:`background:${c}`,'aria-label':'Colour',onclick:()=>{IMP.newColor=c;render();}})));sub.append(n,el('label',{class:'imp-lbl',text:'Colour'}),cols);}
   w.append(sub);
   // split
-  const sp=el('section',{class:'card'},el('h3',{text:'2. Check the topics'}),el('p',{class:'muted',text:`From “${IMP.file}” — ${IMP.blocks.length} paragraphs. Choose how to split it into topics:`}));
+  const sp=el('section',{class:'card'},el('h3',{text:'2. Check the chapters'}),el('p',{class:'muted',text:`From “${IMP.file}” — ${IMP.blocks.length} paragraphs. Choose how to split it into chapters:`}));
   sp.append(el('div',{class:'seg imp-modes'},
     el('button',{role:'tab','aria-selected':String(IMP.mode==='headings'),onclick:()=>impResplit('headings')},'Document headings'),
     el('button',{role:'tab','aria-selected':String(IMP.mode==='content'),onclick:()=>impResplit('content')},'Suggest from content'),
@@ -2340,17 +2409,17 @@ function renderImport(){const m=$('#main'),w=el('div',{class:'wrap imp'});
     const diff=el('select',{class:'field imp-diff'},...['Easy','Medium','Hard'].map(d=>el('option',{value:d},d)));diff.value=t.diff||'Medium';diff.onchange=()=>{t.diff=diff.value;};
     const row=el('div',{class:'imp-t'+(t.include===false?' off':'')},el('label',{class:'imp-cb'},cb),el('span',{class:'imp-n',text:String(i+1)}),
       el('div',{class:'imp-main'},title,el('div',{class:'imp-meta'},`${st.words} words · ${st.secs} section${st.secs===1?'':'s'}${st.imgs?` · ${st.imgs} image${st.imgs>1?'s':''}`:''}`,t.sections.length?el('span',{class:'imp-secs',text:' — '+t.sections.map(s=>s.title).slice(0,4).join(' · ')+(t.sections.length>4?' …':'')}):null)),
-      diff,el('div',{class:'imp-acts'},el('button',{class:'btn sm ghost',onclick:()=>{IMP.open=IMP.open===i?-1:i;render();}},IMP.open===i?'Hide':'Preview'),i>0?el('button',{class:'btn sm ghost',title:'Merge into the topic above',onclick:()=>impMerge(i)},'Merge ↑'):null));
+      diff,el('div',{class:'imp-acts'},el('button',{class:'btn sm ghost',onclick:()=>{IMP.open=IMP.open===i?-1:i;render();}},IMP.open===i?'Hide':'Preview'),i>0?el('button',{class:'btn sm ghost',title:'Merge into the chapter above',onclick:()=>impMerge(i)},'Merge ↑'):null));
     list.append(row);
-    if(IMP.open===i){const[s,e]=topicRange(i);const pv=el('div',{class:'imp-pv'},el('p',{class:'muted',text:'Tap “New topic” or “New section” next to any paragraph to start one there.'}));
+    if(IMP.open===i){const[s,e]=topicRange(i);const pv=el('div',{class:'imp-pv'},el('p',{class:'muted',text:'Tap “New chapter” or “New section” next to any paragraph to start one there.'}));
       for(let k=s;k<e;k++){const b=IMP.blocks[k];const isSec=t.sections.find(x=>x.start===k);
         const content=b.t==='img'?el('img',{src:b.src,alt:''}):el('div',{class:'imp-txt'+(b.t==='h'||b.bold?' hd':''),text:(b.t==='list'?'• ':b.t==='table'?'[table] ':'')+(b.text||'').slice(0,240)});
         pv.append(el('div',{class:'imp-b'+(k===s?' first':'')+(isSec?' sec':'')},isSec?el('span',{class:'imp-tag',text:'Section: '+isSec.title}):null,content,
-          k===s?null:el('div',{class:'imp-bacts'},el('button',{class:'lnk',onclick:()=>impStartAt(k,'topic')},'New topic'),isSec?el('button',{class:'lnk',onclick:()=>{t.sections=t.sections.filter(x=>x.start!==k);render();}},'Remove section'):el('button',{class:'lnk',onclick:()=>impStartAt(k,'section')},'New section'))));}
+          k===s?null:el('div',{class:'imp-bacts'},el('button',{class:'lnk',onclick:()=>impStartAt(k,'topic')},'New chapter'),isSec?el('button',{class:'lnk',onclick:()=>{t.sections=t.sections.filter(x=>x.start!==k);render();}},'Remove section'):el('button',{class:'lnk',onclick:()=>impStartAt(k,'section')},'New section'))));}
       list.append(pv);}});
   sp.append(list);w.append(sp);
   const n=IMP.topics.filter(t=>t.include!==false).length;const subjName=IMP.subjectMode==='new'?(IMP.newName||'new subject'):IMP.subject;
-  w.append(el('div',{class:'imp-foot'},el('button',{class:'btn ghost',onclick:()=>{IMP=null;render();}},'Cancel'),el('button',{class:'btn primary',onclick:impCommit},`Add ${n} topic${n===1?'':'s'} to ${subjName}`)));
+  w.append(el('div',{class:'imp-foot'},el('button',{class:'btn ghost',onclick:()=>{IMP=null;render();}},'Cancel'),el('button',{class:'btn primary',onclick:impCommit},`Add ${n} chapter${n===1?'':'s'} to ${subjName}`)));
   m.replaceChildren(w);}
 
 // ================= Stars =================
@@ -2359,18 +2428,18 @@ function saveStars(){STARS.updated=new Date().toISOString();lsSet('sh-stars',STA
 const isStarT=id=>!!STARS.topics[id];
 const qKey=(k,q)=>k+'#'+(q.q||'').slice(0,80);
 const isStarQ=(k,q)=>!!STARS.questions[qKey(k,q)];
-function toggleStarT(id){if(STARS.topics[id])delete STARS.topics[id];else STARS.topics[id]=new Date().toISOString();saveStars();renderList();toast(isStarT(id)?'Topic starred ★':'Star removed');}
+function toggleStarT(id){if(STARS.topics[id])delete STARS.topics[id];else STARS.topics[id]=new Date().toISOString();saveStars();renderList();toast(isStarT(id)?'Chapter starred ★':'Star removed');}
 function toggleStarQ(t,s,q){const k=setKey(t.id,s.n),key=qKey(k,q);if(STARS.questions[key])delete STARS.questions[key];else STARS.questions[key]={topic:t.id,set:s.n,ts:new Date().toISOString(),q:{type:q.type,q:q.q,options:q.options,answer:q.answer,explanation:q.explanation}};saveStars();toast(STARS.questions[key]?'Question starred ★':'Star removed');return !!STARS.questions[key];}
 function starBtn(on,onclick,label){const b=el('button',{class:'starbtn'+(on?' on':''),title:on?'Remove star':'Star to revisit','aria-label':label||'Star','aria-pressed':String(on)},on?'★':'☆');b.onclick=e=>{e.stopPropagation();const r=onclick();if(typeof r==='boolean'){b.classList.toggle('on',r);b.textContent=r?'★':'☆';b.setAttribute('aria-pressed',String(r));}};return b;}
-async function syncMeta(base){try{store.metaCol=base.collection('meta');const d=await store.metaCol.doc('stars').get();const v=d&&d.exists?d.data():(d&&d.data?d.data():null);
+async function syncMeta(base){try{store.metaCol=base.collection('meta');syncQst();const d=await store.metaCol.doc('stars').get();const v=d&&d.exists?d.data():(d&&d.data?d.data():null);
   if(v&&(v.updated||'')>(STARS.updated||'')){Object.assign(STARS,v);lsSet('sh-stars',STARS);renderList();if(view==='starred')render();}else if(STARS.updated)store.metaCol.doc('stars').set(STARS).catch(()=>{});}catch(e){}}
 async function goStarred(){if(busy||!(await leaveQuiz()))return;view='starred';try{history.replaceState(null,'','#starred');}catch(e){}closeMenu();renderList();renderNav();render();window.scrollTo(0,0);}
 function renderStarred(){const m=$('#main'),w=el('div',{class:'wrap'});
   const ts=Object.keys(STARS.topics).map(id=>TOPICS.find(t=>t.id===id)).filter(Boolean);
   const qs=Object.entries(STARS.questions).map(([k,v])=>({k,...v,t:TOPICS.find(t=>t.id===v.topic)})).filter(x=>x.t).sort((a,b)=>b.ts.localeCompare(a.ts));
-  w.append(el('div',{class:'meta'},el('span',{class:'pill',text:'★ Starred'})),el('h1',{text:'Starred'}),el('p',{class:'tmeta',text:`${ts.length} topic${ts.length===1?'':'s'} · ${qs.length} question${qs.length===1?'':'s'} to revisit`}));
-  const tc=el('section',{class:'card hcard'},el('div',{class:'card-h'},el('h2',{text:'Topics'})));
-  tc.append(ts.length?el('div',{class:'chips'},...ts.map(t=>el('button',{class:'chip',onclick:()=>go(t.id)},'★ '+t.title.replace(/^FINALE:\s*/,'')))):el('p',{class:'muted',text:'Tap ☆ next to a topic’s title to star it.'}));
+  w.append(el('div',{class:'meta'},el('span',{class:'pill',text:'★ Starred'})),el('h1',{text:'Starred'}),el('p',{class:'tmeta',text:`${ts.length} chapter${ts.length===1?'':'s'} · ${qs.length} question${qs.length===1?'':'s'} to revisit`}));
+  const tc=el('section',{class:'card hcard'},el('div',{class:'card-h'},el('h2',{text:'Chapters'})));
+  tc.append(ts.length?el('div',{class:'chips'},...ts.map(t=>el('button',{class:'chip',onclick:()=>go(t.id)},'★ '+t.title.replace(/^FINALE:\s*/,'')))):el('p',{class:'muted',text:'Tap ☆ next to a chapter’s title to star it.'}));
   w.append(tc);
   const qc=el('section',{class:'card hcard'},el('div',{class:'card-h'},el('h2',{text:'Questions'})));
   if(!qs.length)qc.append(el('p',{class:'muted',text:'Tap ☆ on any question during a test or in “View questions” to star it.'}));
@@ -2379,7 +2448,7 @@ function renderStarred(){const m=$('#main'),w=el('div',{class:'wrap'});
     const reveal=el('button',{class:'btn sm',onclick:()=>{shown=!shown;opts.querySelectorAll('li').forEach(li=>li.classList.toggle('ok',shown&&+li.dataset.j===q.answer));why.hidden=!shown;reveal.textContent=shown?'Hide answer':'Show answer';}},'Show answer');
     qc.append(el('div',{class:'sv-q'},el('div',{class:'sv-top'},el('span',{class:'pill',text:x.t.title.replace(/^FINALE:\s*/,'')+' · Set '+x.set}),
       starBtn(true,()=>{delete STARS.questions[x.k];saveStars();render();return false;},'Remove star')),el('div',{class:'sv-h',text:q.q}),opts,why,
-      el('div',{class:'sv-a'},reveal,el('button',{class:'btn sm ai-btn',onclick:()=>explainWithAI(x.t,q,null)},'✦ Explain with AI'),el('button',{class:'btn sm ghost',onclick:()=>go(x.t.id,'practice')},'Open topic'))));});
+      el('div',{class:'sv-a'},reveal,el('button',{class:'btn sm ai-btn',onclick:()=>explainWithAI(x.t,q,null)},'✦ Explain with AI'),el('button',{class:'btn sm ghost',onclick:()=>go(x.t.id,'practice')},'Open chapter'))));});
   w.append(qc);m.replaceChildren(w);}
 // ================= Set viewer =================
 let SV=null;
@@ -2389,7 +2458,7 @@ function renderSetView(){const{t,s}=SV;const k=setKey(t.id,s.n),set=getSet(k);if
   const at=latestAttempt(k);const m=$('#main'),w=el('div',{class:'wrap',style:'max-width:820px'});
   const wrong=at?set.questions.map((q,i)=>at.answers[i]!==q.answer?i:-1).filter(i=>i>=0):[];
   w.append(el('button',{class:'btn sm ghost back',onclick:()=>{view='topic';tab='practice';render();}},'‹ Back to practice'),
-    el('div',{class:'meta'},el('span',{class:'pill',text:`Set ${s.n} · ${s.name}`}),el('span',{class:'pill',text:t.title.replace(/^FINALE:\s*/,'')})),
+    el('div',{class:'meta'},el('span',{class:'pill',text:quiz&&quiz.custom?s.name:`Set ${s.n} · ${s.name}`}),el('span',{class:'pill',text:t.title.replace(/^FINALE:\s*/,'')})),
     el('h1',{text:'Questions in this set'}),
     el('p',{class:'tmeta',text:at?`Your latest attempt: ${at.pct}% · ${wrong.length} wrong — tap ✦ Explain with AI on any wrong answer.`:'You haven’t taken this set yet. Answers are shown so you can study them.'}));
   const seg=el('div',{class:'seg sv-seg'},...[['all',`All (${set.questions.length})`],['wrong',`My wrong answers (${wrong.length})`],['star','Starred']].map(([k2,l])=>el('button',{role:'tab','aria-selected':String(SV.filter===k2),disabled:k2==='wrong'&&!at,onclick:()=>{SV.filter=k2;render();}},l)));
@@ -2422,7 +2491,7 @@ function cardsFor(t){const out=[];const add=(id,kind,front,back)=>{if(front&&bac
   const seen=new Set();return out.filter(c=>{const k=c.front.toLowerCase();if(seen.has(k))return false;seen.add(k);return true;});}
 let FC=null;
 function openCards(scope){const t=TOPICS.find(x=>x.id===current);if(!t)return;const topics=scope==='subject'?TOPICS.filter(x=>x.doc===t.doc):[t];
-  let deck=topics.flatMap(cardsFor);if(!deck.length){tell('No flashcards yet','This topic has no key terms or questions to turn into cards. Try “Whole subject”, or generate a practice set first.');return;}
+  let deck=topics.flatMap(cardsFor);if(!deck.length){tell('No flashcards yet','This chapter has no key terms or questions to turn into cards. Try “Whole subject”, or generate a practice set first.');return;}
   const score=c=>{const r=CARDS[c.id]||{k:0,m:0};return (r.m-r.k)+Math.random()*0.6;};deck.sort((a,b)=>score(b)-score(a));if(deck.length>40)deck=deck.slice(0,40);
   FC={deck,i:0,flip:false,known:[],missed:[],scope,t};drawCards();}
 function drawCards(){let ov=document.getElementById('fc');if(!ov){ov=el('div',{class:'fc',id:'fc',role:'dialog','aria-label':'Flashcards'});document.body.append(ov);}
@@ -2477,11 +2546,11 @@ function drawPlayer(full){let p=document.getElementById('ttsbar');if(p&&p.datase
     el('button',{class:'rd-btn',title:'Next section',onclick:()=>jumpListen(1)},'⏭'),sp,vsel,el('button',{class:'rd-btn',title:'Stop',onclick:()=>stopListen()},'✕'));}
 if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{if(document.getElementById('ttsbar'))drawPlayer(true);};
 // ================= PWA install, updates & reminders =================
-let installEvt=null;const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let installEvt=null;const STANDALONE=isNative()||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(view==='home')render();});
 addEventListener('appinstalled',()=>{installEvt=null;toast('Study Hub installed 🎉');if(view==='home')render();});
-const CAN_SW=!HOSTED&&'serviceWorker' in navigator&&/^https?:/.test(location.protocol)&&!!document.querySelector('link[rel=manifest]');
+const CAN_SW=!isNative()&&!HOSTED&&'serviceWorker' in navigator&&/^https?:/.test(location.protocol)&&!!document.querySelector('link[rel=manifest]');
 let SWREG=null;
 if(CAN_SW){navigator.serviceWorker.register('sw.js').then(r=>{SWREG=r;writeReminderData();checkReminder();}).catch(()=>{});
   navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='updated'&&!window.__updShown){window.__updShown=true;const b=el('div',{class:'upd-bar'},el('span',{text:'A new version of Study Hub is ready.'}),el('button',{class:'btn sm primary',onclick:()=>location.reload()},'Reload'));document.body.append(b);}});}
@@ -2491,17 +2560,17 @@ const REM=Object.assign({on:false,time:'20:00'},lsGet('sh-remind',{}));
 function reminderPayload(){const days={};if(typeof PS!=='undefined'&&PS.enabled){for(let k=-1;k<15;k++){const d=new Date();d.setDate(d.getDate()+k);const ds=pYmd(d);const off=pDiff(ds,PS.start);if(off<0)continue;const its=itemsOn(off);
     const pend=its.filter(i=>!isDone(i));days[ds]={day:off+1,n:pend.filter(i=>i.type==='new').length,r:pend.filter(i=>i.type==='rev').length,t:pend.some(i=>i.type==='test')};}}
   return{on:REM.on,time:REM.time,plan:!!(typeof PS!=='undefined'&&PS.enabled),days};}
-async function writeReminderData(){if(!CAN_SW||!('caches' in window))return;try{const c=await caches.open('sh-reminder');const old=await c.match('./__reminder.json');let last='';if(old){try{last=(await old.json()).last||'';}catch(e){}}
+async function writeReminderData(){if(isNative()){scheduleNative();return;}if(!CAN_SW||!('caches' in window))return;try{const c=await caches.open('sh-reminder');const old=await c.match('./__reminder.json');let last='';if(old){try{last=(await old.json()).last||'';}catch(e){}}
   const p=reminderPayload();p.last=last;await c.put('./__reminder.json',new Response(JSON.stringify(p),{headers:{'Content-Type':'application/json'}}));}catch(e){}}
 function reminderText(){const p=reminderPayload();const d=p.days[pYmd(new Date())];if(p.plan&&d){if(!d.n&&!d.r&&!d.t)return{title:'Study Hub',body:`Day ${d.day}: all done for today ✓ — a quick flashcard round?`};
-    return{title:`Study Hub · Day ${d.day}`,body:[d.n?`${d.n} new topic${d.n>1?'s':''}`:'',d.r?`${d.r} revision${d.r>1?'s':''}`:'',d.t?'a test':''].filter(Boolean).join(' + ')+' today'};}
+    return{title:`Study Hub · Day ${d.day}`,body:[d.n?`${d.n} new chapter${d.n>1?'s':''}`:'',d.r?`${d.r} revision${d.r>1?'s':''}`:'',d.t?'a test':''].filter(Boolean).join(' + ')+' today'};}
   return{title:'Study Hub',body:'Time for today’s study — 15 minutes keeps it fresh.'};}
 async function checkReminder(){if(!REM.on||!('Notification' in window)||Notification.permission!=='granted')return;const[h,mi]=REM.time.split(':').map(Number);const now=new Date();if(now.getHours()*60+now.getMinutes()<h*60+mi)return;
   const today=pYmd(now);let last=lsGet('sh-remind-last','');try{const c=await caches.open('sh-reminder');const r=await c.match('./__reminder.json');if(r){const j=await r.json();if((j.last||'')>last)last=j.last;}}catch(e){}
   if(last===today)return;const m=reminderText();try{if(SWREG)await SWREG.showNotification(m.title,{body:m.body,icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'sh-daily',data:{url:'./#timetable'}});else new Notification(m.title,{body:m.body});}catch(e){}
   lsSet('sh-remind-last',today);try{const c=await caches.open('sh-reminder');const p=reminderPayload();p.last=today;await c.put('./__reminder.json',new Response(JSON.stringify(p)));}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkReminder();}});
-async function setReminder(on,time){REM.on=on;REM.time=time||REM.time;lsSet('sh-remind',REM);
+async function setReminder(on,time){if(isNative())return nativeReminder(on,time);REM.on=on;REM.time=time||REM.time;lsSet('sh-remind',REM);
   if(on){if(!('Notification' in window)){REM.on=false;lsSet('sh-remind',REM);tell('Not supported','This browser can’t show notifications.');return false;}
     const perm=await Notification.requestPermission();if(perm!=='granted'){REM.on=false;lsSet('sh-remind',REM);tell('Notifications blocked','Allow notifications for this site in your browser settings, then try again.');return false;}
     if(SWREG&&'periodicSync' in SWREG){try{const st=await navigator.permissions.query({name:'periodic-background-sync'});if(st.state==='granted')await SWREG.periodicSync.register('sh-daily',{minInterval:12*60*60*1000});}catch(e){}}}
@@ -2546,16 +2615,16 @@ async function runIntvQueue(ids){if(IQ&&IQ.running)return;if(!aiReady()){tell('A
       catch(e){if(e&&e.name==='AbortError')break;const lim=/limit|429|quota|rate/i.test((e&&e.msg)||'');if(lim&&tries<2){IQ.cur=`${t.title} — waiting for the free limit (30 s)…`;render();await new Promise(r=>setTimeout(r,30000));}
         else{IQ.fail.push({t,msg:e&&e.msg==='blocked'?(HOSTED?'Can’t reach Gemini/Groq inside Claude':'Couldn’t reach the AI service'):(e&&e.msg)||'Failed'});break;}}}
     if(IQ.running&&IQ.i<IQ.ids.length-1&&AI.provider==='groq')await new Promise(r=>setTimeout(r,4000));}
-  const r=IQ;IQ.running=false;IQ.cur='';render();toast(`Interview questions ready for ${r.done} topic${r.done===1?'':'s'}${r.fail.length?` · ${r.fail.length} failed`:''}`);}
+  const r=IQ;IQ.running=false;IQ.cur='';render();toast(`Interview questions ready for ${r.done} chapter${r.done===1?'':'s'}${r.fail.length?` · ${r.fail.length} failed`:''}`);}
 function stopIntvQueue(){if(IQ){IQ.running=false;try{IQ.ctl.abort();}catch(e){}}}
 let IVSEL=new Set(),IVDOC='';
 async function goInterview(pre){if(busy||!(await leaveQuiz()))return;if(pre)IVSEL=new Set(pre);view='interview';try{history.replaceState(null,'','#interview');}catch(e){}closeMenu();renderList();renderNav();render();window.scrollTo(0,0);}
 function renderInterviewHub(){const m=$('#main'),w=el('div',{class:'wrap iv'});const ready=TOPICS.filter(t=>INTV[t.id]).length;
   w.append(el('div',{class:'meta'},el('span',{class:'pill',text:'🎤 Interview prep'})),el('h1',{text:'Interview questions'}),
-    el('p',{class:'tmeta',text:`${ready} of ${TOPICS.length} topics have interview questions. Tick topics and let AI write about 6 questions for each (at least 2 scenario-based), one topic at a time.`}));
+    el('p',{class:'tmeta',text:`${ready} of ${TOPICS.length} chapters have interview questions. Tick chapters and let AI write about 6 questions for each (at least 2 scenario-based), one chapter at a time.`}));
   if(IQ&&IQ.running){w.append(el('section',{class:'card iv-run'},el('div',{class:'card-h'},el('span',{class:'spin'}),el('h2',{text:`Generating ${Math.min(IQ.i+1,IQ.ids.length)} of ${IQ.ids.length}`}),el('button',{class:'btn sm',onclick:stopIntvQueue},'Stop')),
     el('p',{class:'muted',text:IQ.cur||''}),el('div',{class:'prog'},el('i',{style:`width:${IQ.i/IQ.ids.length*100}%`}))));}
-  else if(IQ&&IQ.fail.length){w.append(el('section',{class:'card warn'},el('h3',{text:`${IQ.fail.length} topic${IQ.fail.length>1?'s':''} failed`}),...IQ.fail.map(f=>el('p',{class:'muted',text:`${f.t.title}: ${f.msg}`})),el('button',{class:'btn sm',onclick:()=>runIntvQueue(IQ.fail.map(f=>f.t.id))},'Retry failed')));}
+  else if(IQ&&IQ.fail.length){w.append(el('section',{class:'card warn'},el('h3',{text:`${IQ.fail.length} chapter${IQ.fail.length>1?'s':''} failed`}),...IQ.fail.map(f=>el('p',{class:'muted',text:`${f.t.title}: ${f.msg}`})),el('button',{class:'btn sm',onclick:()=>runIntvQueue(IQ.fail.map(f=>f.t.id))},'Retry failed')));}
   if(!aiReady())w.append(el('p',{class:'notice'},'Add a free Gemini or Groq key to generate questions. ',el('button',{class:'btn sm',onclick:()=>{openAI('',current);renderAI('settings');}},'Add AI key')));
   const sel=el('select',{class:'field iv-doc'},el('option',{value:''},'All subjects'),...DOCS.map(d=>el('option',{value:d.name},d.name)));sel.value=IVDOC;sel.onchange=()=>{IVDOC=sel.value;render();};
   const shown=TOPICS.filter(t=>!IVDOC||t.doc===IVDOC);const missing=shown.filter(t=>!INTV[t.id]);
@@ -2575,15 +2644,15 @@ function renderInterviewHub(){const m=$('#main'),w=el('div',{class:'wrap iv'});c
   m.replaceChildren(w);}
 const IVOPEN={};
 function interviewTab(t,w){const iv=INTV[t.id];const isBusy=IQ&&IQ.running&&IQ.ids[IQ.i]===t.id;
-  if(!iv){w.append(el('section',{class:'card iv-empty'},el('h3',{text:'Interview questions for this topic'}),
+  if(!iv){w.append(el('section',{class:'card iv-empty'},el('h3',{text:'Interview questions for this chapter'}),
       el('p',{class:'muted',text:'AI writes about 6 questions a real interviewer might ask a technical project manager on this topic — at least 2 scenario-based — with model answers, key points and likely follow-ups.'}),
       isBusy?el('p',{},el('span',{class:'spin'}),' Writing questions…'):aiReady()?el('button',{class:'btn primary',disabled:!!(IQ&&IQ.running),onclick:()=>runIntvQueue([t.id])},'✦ Generate interview questions'):el('button',{class:'btn',onclick:()=>{openAI('',t.id);renderAI('settings');}},'Add AI key'),
-      el('button',{class:'btn ghost',onclick:()=>goInterview()},'Open interview prep for all topics')));return;}
+      el('button',{class:'btn ghost',onclick:()=>goInterview()},'Open interview prep for all chapters')));return;}
   const allOpen=!!IVOPEN.__all;
   w.append(el('div',{class:'iv-head'},el('span',{class:'muted',text:`${iv.questions.length} question${iv.questions.length===1?'':'s'} · ${iv.questions.filter(q=>q.type==='scenario').length} scenario-based`}),
     el('button',{class:'btn sm ghost',onclick:()=>{IVOPEN.__all=!allOpen;Object.keys(IVOPEN).forEach(k=>{if(k!=='__all')delete IVOPEN[k];});render();}},allOpen?'Hide all answers':'Show all answers'),
-    el('button',{class:'btn sm ghost',disabled:!!(IQ&&IQ.running),onclick:async()=>{if(await ask('Regenerate interview questions?','All questions for this topic will be replaced.','Regenerate'))runIntvQueue([t.id]);}},isBusy?'Writing…':'↻ Regenerate'),
-    el('button',{class:'btn sm ghost',onclick:()=>goInterview()},'All topics')));
+    el('button',{class:'btn sm ghost',disabled:!!(IQ&&IQ.running),onclick:async()=>{if(await ask('Regenerate interview questions?','All questions for this chapter will be replaced.','Regenerate'))runIntvQueue([t.id]);}},isBusy?'Writing…':'↻ Regenerate'),
+    el('button',{class:'btn sm ghost',onclick:()=>goInterview()},'All chapters')));
   iv.questions.forEach((q,i)=>{const key=t.id+':'+i;const open=IVOPEN[key]??allOpen;
     const ctx=`Interview question (${q.type}, ${q.level}) on “${t.title}”: ${q.q}\nModel answer: ${q.answer}\nKey points: ${q.points.join('; ')}`;
     const mine=el('textarea',{class:'field iv-mine',rows:'3',placeholder:'Type how you would answer, then get AI feedback…'});
@@ -2598,7 +2667,7 @@ function interviewTab(t,w){const iv=INTV[t.id];const isBusy=IQ&&IQ.running&&IQ.i
     w.append(card);});}
 
 // excel
-function qRows(set,ans){return set.questions.map((q,i)=>{const r={'Topic ID':set.topic,'Topic':set.title,'Document':set.doc,'Set':set.set,'Q#':i+1,'Type':q.type==='scenario'?'Scenario':'Concept','Question':q.q,'A':q.options[0],'B':q.options[1],'C':q.options[2],'D':q.options[3],'Correct answer':L[q.answer],'Explanation':q.explanation};
+function qRows(set,ans){return set.questions.map((q,i)=>{const r={'Chapter ID':set.topic,'Chapter':set.title,'Document':set.doc,'Set':set.set,'Q#':i+1,'Type':q.type==='scenario'?'Scenario':'Concept','Question':q.q,'A':q.options[0],'B':q.options[1],'C':q.options[2],'D':q.options[3],'Correct answer':L[q.answer],'Explanation':q.explanation};
   if(ans){r['Your answer']=ans[i]==null?'':L[ans[i]];r['Result']=ans[i]===q.answer?'Correct':'Wrong';}return r;});}
 const sheet=(rows,w)=>{const ws=XLSX.utils.json_to_sheet(rows);if(w)ws['!cols']=w.map(x=>({wch:x}));return ws;};
 const QW=[9,30,20,5,5,10,70,32,32,32,32,9,60,11,9];
@@ -2615,11 +2684,251 @@ function downloadSet(t,s,q){const set=getSet(setKey(t.id,s.n)),wb=XLSX.utils.boo
 $('#dlAll').addEventListener('click',()=>{const wb=XLSX.utils.book_new();
   const sets=Object.values(Object.assign({},BUILTIN,store.sets)).sort((a,b)=>TOPICS.findIndex(t=>t.id===a.topic)-TOPICS.findIndex(t=>t.id===b.topic)||a.set-b.set);
   XLSX.utils.book_append_sheet(wb,sheet(sets.flatMap(s=>qRows(s)),QW),'All questions');
-  const res=store.attempts.slice().sort((a,b)=>a.ts-b.ts).map(a=>({'Date':new Date(a.date).toLocaleString(),'Topic ID':a.topic,'Topic':a.title,'Document':a.doc,'Set':a.set,'Correct':a.correct,'Total':a.total,'Score %':a.pct,'Action':a.pct>=90?'Continue scheduled revision':a.pct>=70?'Revise weak areas':a.pct>=50?'Extra revision in 2–3 days':'Relearn and restart'}));
+  const res=store.attempts.slice().sort((a,b)=>a.ts-b.ts).map(a=>({'Date':new Date(a.date).toLocaleString(),'Chapter ID':a.topic,'Chapter':a.title,'Document':a.doc,'Set':a.set,'Correct':a.correct,'Total':a.total,'Score %':a.pct,'Action':a.pct>=90?'Continue scheduled revision':a.pct>=70?'Revise weak areas':a.pct>=50?'Extra revision in 2–3 days':'Relearn and restart'}));
   XLSX.utils.book_append_sheet(wb,sheet(res.length?res:[{'Note':'No tests taken yet.'}],[20,9,34,20,5,8,7,8,26]),'My results');
-  XLSX.utils.book_append_sheet(wb,sheet(TOPICS.map(t=>{const r={'Topic ID':t.id,'Topic':t.title,'Document':t.doc};SETS.forEach(s=>{const b=best(setKey(t.id,s.n));r[`Set ${s.n} best %`]=b==null?(getSet(setKey(t.id,s.n))?'Not taken':'Not created'):b;});return r;}),[9,40,22,12,12,12]),'Topic summary');
+  XLSX.utils.book_append_sheet(wb,sheet(TOPICS.map(t=>{const r={'Chapter ID':t.id,'Chapter':t.title,'Document':t.doc};SETS.forEach(s=>{const b=best(setKey(t.id,s.n));r[`Set ${s.n} best %`]=b==null?(getSet(setKey(t.id,s.n))?'Not taken':'Not created'):b;});return r;}),[9,40,22,12,12,12]),'Chapter summary');
   save(wb,'Study-Hub-Questions-and-Results.xlsx');});
 
+
+// ================= Study Plus: revision checks, missed questions, mixed tests, progress, focus, Android =================
+// Function declarations and `var` only, so code earlier in the script can call these safely.
+function isNative(){return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());}
+function CP(n){return isNative()&&window.Capacitor.Plugins?window.Capacitor.Plugins[n]||null:null;}
+ICON.chart='<path d="M3 20h18"/><path d="M6 16v-5M11 16V6M16 16v-8M21 16v-3"/>';
+
+// ---------- per-question memory: a missed question keeps coming back until answered right twice in a row
+var QST=Object.assign({updated:'',q:{}},lsGet('sh-qstat',{}));
+function qid(topic,q){return topic+'|'+String(q.q||'').slice(0,80);}
+function qstOf(topic,q){return QST.q[qid(topic,q)]||null;}
+function isMissed(s){return !!(s&&s.w>0&&s.s<2);}
+function saveQst(){QST.updated=new Date().toISOString();lsSet('sh-qstat',QST);if(store.metaCol)store.metaCol.doc('qstat').set(QST).catch(()=>{});}
+async function syncQst(){try{const d=await store.metaCol.doc('qstat').get();const v=d&&d.exists?d.data():null;
+  if(v&&(v.updated||'')>(QST.updated||'')){QST.q=v.q||{};QST.updated=v.updated;lsSet('sh-qstat',QST);if(view==='progress'||view==='revise')render();}
+  else if(QST.updated)store.metaCol.doc('qstat').set(QST).catch(()=>{});}catch(e){}}
+function recordAnswers(qz){try{const now=Date.now();let ch=false;
+  qz.set.questions.forEach((q,i)=>{const a=qz.answers[i];if(a==null)return;const topic=q.__t||qz.t.id;if(!TOPICS.some(t=>t.id===topic))return;
+    const k=qid(topic,q);const s=QST.q[k]||(QST.q[k]={w:0,s:0,n:0});s.n++;s.ts=now;
+    if(a===q.answer){if(s.w>0)s.s++;}else{s.w++;s.s=0;}ch=true;});
+  if(ch)saveQst();}catch(e){}}
+function chapterQs(id){const set=getSet(setKey(id,1));return set&&set.questions?set.questions.map(q=>Object.assign({},q,{__t:id})):[];}
+function missedQs(id){return chapterQs(id).filter(q=>isMissed(qstOf(id,q)));}
+function missedCount(id){return missedQs(id).length;}
+function shuffleA(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+// missed questions first, then the ones seen least recently
+function pickFor(id,n){const all=chapterQs(id);const miss=shuffleA(all.filter(q=>isMissed(qstOf(id,q))));const ms=new Set(miss);
+  const rest=shuffleA(all.filter(q=>!ms.has(q))).sort((a,b)=>((qstOf(id,a)||{}).ts||0)-((qstOf(id,b)||{}).ts||0));
+  return miss.concat(rest).slice(0,n);}
+function startCustom(t,name,questions,custom){if(!questions.length){tell('No questions yet','This chapter has no practice questions to draw from.');return;}
+  quiz={t,s:{n:custom.kind,name},set:{questions},i:0,answers:new Array(questions.length).fill(null),done:false,onlyWrong:false,custom};
+  view='quiz';closeMenu();renderNav();render();window.scrollTo(0,0);}
+function planDayOf(it){return it&&it.k?effOff(it)+1:null;}
+
+// ---------- revision check: key points, then 5 questions; 70% completes the revision
+var RV=null;
+function startRevision(it){if(typeof it==='string')it={topic:it};RV={it};view='revise';try{history.replaceState(null,'','#'+it.topic);}catch(e){}
+  closeMenu();renderList();renderNav();render();window.scrollTo(0,0);}
+function rememberPoints(id){const t=TOPICS.find(x=>x.id===id);if(!t)return[];const L=String(t.notes||'').split('\n');const i=L.findIndex(l=>/^## Remember this/.test(l));
+  if(i<0)return[];const out=[];for(let k=i+1;k<L.length&&!/^## /.test(L[k]);k++){const m=L[k].match(/^@@LI\|(.*)$/);if(m)out.push(m[1]);}return out;}
+function renderRevise(){const it=RV.it,t=TOPICS.find(x=>x.id===it.topic),m=$('#main'),w=el('div',{class:'wrap rev'});
+  if(!t){view='home';return render();}
+  const done=it.k&&isDone(it),miss=missedCount(t.id),pts=rememberPoints(t.id);
+  w.append(el('div',{class:'meta'},el('span',{class:'pill doc',style:`--c:var(${docVar(t.doc)})`},el('span',{class:'dot',style:`background:var(${docVar(t.doc)})`}),t.doc),
+    el('span',{class:'pill',text:it.k?`Revision · Day ${planDayOf(it)}`:'Revision'}),done?el('span',{class:'pill good',text:'✓ Done'}):null));
+  w.append(el('h1',{text:t.title}));
+  w.append(el('p',{class:'tmeta',text:done?`You completed this revision on ${fmtD(pYmd(new Date(PS.done[it.k])))}. You can still practise it again.`:
+    'Read the key points, then answer 5 questions. Score 70% or more to complete this revision.'}));
+  const nb=el('div',{class:'notes-body','data-doc':t.doc});
+  const sec=el('section',{class:'sec sec-rem'},el('div',{class:'sec-h'},el('h3',{text:'Remember this'})));
+  const ul=el('ul');pts.forEach(p=>ul.append(el('li',null,rich(p))));sec.append(pts.length?ul:el('p',{text:'Skim the chapter notes, then take the check.'}));
+  nb.append(sec);w.append(nb);
+  w.append(el('div',{class:'rev-go card'},
+    el('div',null,el('strong',{text:'5-question check'}),el('p',{class:'hint',text:miss?`${miss} question${miss>1?'s':''} you missed before ${miss>1?'are':'is'} included first.`:'Questions you haven’t seen recently come first.'})),
+    el('div',{class:'row'},el('button',{class:'btn ghost',onclick:()=>go(t.id,'notes')},'Read full notes'),
+      el('button',{class:'btn primary',onclick:()=>startRevisionQuiz(it)},done?'Practise again':'Start check'))));
+  m.replaceChildren(w);}
+function startRevisionQuiz(it){const t=TOPICS.find(x=>x.id===it.topic);const qs=pickFor(t.id,5);
+  startCustom(t,'Revision check',qs,{kind:'rev',
+    retake:()=>startRevisionQuiz(it),back:()=>startRevision(it),backLabel:'Back to revision',
+    onSubmit:qz=>{qz.custom.passed=qz.pct>=70;if(qz.custom.passed&&it.k&&!isDone(it))toggleDone(it,true);},
+    result:qz=>qz.custom.passed?['Revision complete',it.k?'Marked done in your timetable. Any question you missed will come back next time.':'Nice. Any question you missed will come back next time.']:
+      ['Not yet — 70% needed','Re-read the key points and try again. The questions you missed will be asked again.']});}
+
+// ---------- mixed tests across chapters
+function learnedIds(){const ids=new Set();if(PS.enabled)PITEMS.forEach(it=>{if((it.type==='new'||it.type==='rev')&&isDone(it))ids.add(it.topic);});
+  store.attempts.forEach(a=>ids.add(a.topic));TOPICS.forEach(t=>{if(practised(t))ids.add(t.id);});return TOPICS.filter(t=>ids.has(t.id)).map(t=>t.id);}
+function scopeForTest(it){const o=effOff(it);const news=PITEMS.filter(x=>x.type==='new');
+  if(/final/i.test(it.text||''))return{ids:TOPICS.map(t=>t.id),title:'Final test'};
+  if(/week/i.test(it.text||'')){const ids=news.filter(x=>effOff(x)<=o&&effOff(x)>o-7).map(x=>x.topic);return{ids:ids.length?ids:learnedIds(),title:'Weekly quiz'};}
+  const ids=news.filter(x=>effOff(x)<=o).map(x=>x.topic);return{ids:ids.length?ids:learnedIds(),title:/month/i.test(it.text||'')?(it.text.split(':')[0]):'Test'};}
+function startMixed(opts={}){const ids=(opts.ids&&opts.ids.length?opts.ids:learnedIds()).filter(id=>chapterQs(id).length);
+  if(!ids.length){tell('Nothing to mix yet','Learn or practise at least one chapter first. The mixed test then draws questions from every chapter you’ve covered.');return;}
+  const n=opts.n||20,pools=shuffleA(ids).map(id=>pickFor(id,n)),qs=[];
+  for(let r=0;qs.length<n&&pools.some(p=>p.length>r);r++)pools.forEach(p=>{if(qs.length<n&&p[r])qs.push(p[r]);});
+  const title=opts.title||'Mixed test';
+  startCustom({id:'MIX',title,doc:'Mixed'},`${title} · ${ids.length} chapter${ids.length>1?'s':''}`,shuffleA(qs),{kind:'mix',
+    retake:()=>startMixed(opts),back:opts.back||goProgress,backLabel:opts.backLabel||'Back to progress',
+    onSubmit:()=>{if(opts.item&&!isDone(opts.item))toggleDone(opts.item,true);}});}
+function startMissed(){const qs=[];TOPICS.forEach(t=>qs.push(...missedQs(t.id)));
+  if(!qs.length){tell('Nothing to re-check','You have no missed questions waiting. Nicely done.');return;}
+  startCustom({id:'MIX',title:'Missed questions',doc:'Mixed'},'Missed questions',shuffleA(qs).slice(0,20),{kind:'miss',retake:startMissed,back:goProgress,backLabel:'Back to progress'});}
+
+// ---------- timetable hooks
+function planCheck(it,cb){if(cb.checked&&!isDone(it)&&it.type==='rev'){cb.checked=false;startRevision(it);return;}
+  if(cb.checked&&!isDone(it)&&it.type==='test'){cb.checked=false;const sc=scopeForTest(it);startMixed({ids:sc.ids,title:sc.title,item:it,back:goPlan,backLabel:'Back to timetable'});return;}
+  toggleDone(it,cb.checked);}
+function planAction(it,st){if(st==='done')return null;
+  if(it.type==='rev')return el('button',{class:'btn sm primary',onclick:()=>startRevision(it)},'Revise');
+  if(it.type==='test')return el('button',{class:'btn sm primary',onclick:()=>{const sc=scopeForTest(it);startMixed({ids:sc.ids,title:sc.title,item:it,back:goPlan,backLabel:'Back to timetable'});}},'Start test');
+  return null;}
+
+// ---------- Progress screen
+async function goProgress(){if(busy||!(await leaveQuiz()))return;view='progress';try{history.replaceState(null,'','#progress');}catch(e){}closeMenu();renderList();renderNav();render();window.scrollTo(0,0);}
+function weekStart(ts){const d=new Date(ts);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime();}
+function sparkline(vals){const W=150,H=40,P=4;const pts=vals.map((v,i)=>v==null?null:[P+i*(W-2*P)/Math.max(1,vals.length-1),H-P-(v/100)*(H-2*P)]);
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('class','spark');
+  let d='',moved=false;pts.forEach(p=>{if(!p){moved=false;return;}d+=(moved?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);moved=true;});
+  svg.innerHTML=`<line x1="${P}" x2="${W-P}" y1="${H-P-.7*(H-2*P)}" y2="${H-P-.7*(H-2*P)}" class="sp-70"/>`+(d?`<path d="${d}" class="sp-l"/>`:'')+pts.filter(Boolean).map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" class="sp-d"/>`).join('');
+  return svg;}
+function renderProgress(){const m=$('#main'),w=el('div',{class:'wrap progress'});
+  const att=store.attempts.filter(a=>TOPICS.some(t=>t.id===a.topic));
+  const lastBy={};att.forEach(a=>{if(!lastBy[a.topic]||a.ts>lastBy[a.topic].ts)lastBy[a.topic]=a;});
+  const learned=learnedIds();const lv=Object.values(lastBy);const avg=lv.length?Math.round(lv.reduce((s,a)=>s+a.pct,0)/lv.length):null;
+  const revs=PS.enabled?PITEMS.filter(i=>i.type==='rev'):[];const t0=todayOff();
+  const onTime=revs.filter(i=>isDone(i)&&pYmd(new Date(PS.done[i.k]))<=pAdd(PS.start,effOff(i))).length;
+  const late=revs.filter(i=>isDone(i)).length-onTime;const over=revs.filter(i=>!isDone(i)&&effOff(i)<t0).length;const up=revs.length-onTime-late-over;
+  const missAll=TOPICS.reduce((s,t)=>s+missedCount(t.id),0);
+  w.append(el('div',{class:'meta'},el('span',{class:'pill',text:'Your progress'})),el('h1',{text:'Progress'}));
+  w.append(el('div',{class:'stats'},statCard('Chapters learned',`${learned.length}/${TOPICS.length}`,`${Math.round(learned.length/TOPICS.length*100)}% of the course`,learned.length/TOPICS.length*100),
+    statCard('Average score',avg==null?'—':avg+'%','latest test per chapter',avg),
+    statCard('Revisions on time',onTime+late?`${onTime}/${onTime+late}`:'—',over?`${over} overdue`:'of revisions done',onTime+late?onTime/(onTime+late)*100:null,over?'bad':''),
+    statCard('Missed questions',String(missAll),missAll?'come back until right twice':'none waiting',null)));
+  // practice actions
+  w.append(el('div',{class:'card pg-acts'},
+    el('div',{class:'pg-act'},el('div',null,el('strong',{text:'Mixed test'}),el('p',{class:'hint',text:learned.length?`20 questions from the ${learned.length} chapter${learned.length>1?'s':''} you’ve covered, like a real exam.`:'Unlocks after you learn or practise a chapter.'})),
+      el('button',{class:'btn primary',disabled:!learned.length,onclick:()=>startMixed()},'Start mixed test')),
+    el('div',{class:'pg-act'},el('div',null,el('strong',{text:'Missed questions'}),el('p',{class:'hint',text:missAll?`${missAll} question${missAll>1?'s':''} you got wrong. Each one returns until you answer it right twice.`:'Questions you get wrong will collect here.'})),
+      el('button',{class:'btn',disabled:!missAll,onclick:startMissed},'Practise missed'))));
+  // score by subject
+  const weeks=[];const nowW=weekStart(Date.now());for(let k=7;k>=0;k--)weeks.push(nowW-k*7*86400000);
+  const subj=el('div',{class:'card'},el('div',{class:'card-h'},el('h2',{text:'Score by subject'}),el('span',{class:'hint',text:'weekly average, last 8 weeks · line at 70%'})));
+  DOCS.forEach(d=>{const ids=TOPICS.filter(t=>t.doc===d.name).map(t=>t.id);const a=att.filter(x=>ids.includes(x.topic));
+    const series=weeks.map(ws=>{const v=a.filter(x=>weekStart(x.ts)===ws);return v.length?Math.round(v.reduce((s,x)=>s+x.pct,0)/v.length):null;});
+    const latest=ids.map(id=>lastBy[id]).filter(Boolean);const sAvg=latest.length?Math.round(latest.reduce((s,x)=>s+x.pct,0)/latest.length):null;
+    const learnedN=ids.filter(id=>learned.includes(id)).length;
+    subj.append(el('div',{class:'pg-row',style:`--c:var(${docVar(d.name)})`},el('span',{class:'pg-dot'}),
+      el('div',{class:'pg-name'},el('strong',{text:d.name}),el('span',{class:'hint',text:`${learnedN}/${ids.length} learned`})),
+      sparkline(series),el('span',{class:'pg-score'+(sAvg==null?'':sAvg>=80?' good':sAvg>=70?' ok':' bad'),text:sAvg==null?'—':sAvg+'%'})));});
+  w.append(subj);
+  // weakest chapters
+  const weak=Object.values(lastBy).map(a=>({a,t:TOPICS.find(t=>t.id===a.topic),miss:missedCount(a.topic)})).filter(x=>x.t&&(x.a.pct<80||x.miss))
+    .sort((x,y)=>x.a.pct-y.a.pct||y.miss-x.miss).slice(0,6);
+  const wk=el('div',{class:'card'},el('div',{class:'card-h'},el('h2',{text:'Weakest chapters'}),el('span',{class:'hint',text:'latest score under 80% or missed questions waiting'})));
+  if(!weak.length)wk.append(el('p',{class:'empty',text:att.length?'Nothing weak right now — every chapter you’ve tested is at 80% or more.':'Take a chapter test and your weakest chapters will show up here.'}));
+  weak.forEach(x=>wk.append(el('div',{class:'pg-weak'},el('div',{class:'pg-name'},el('strong',{text:x.t.title}),el('span',{class:'hint',text:`${x.t.doc} · latest ${x.a.pct}%${x.miss?` · ${x.miss} missed`:''}`})),
+    el('div',{class:'row'},el('button',{class:'btn sm ghost',onclick:()=>go(x.t.id,'notes')},'Notes'),el('button',{class:'btn sm primary',onclick:()=>startRevision(x.t.id)},'Revise')))));
+  w.append(wk);
+  // revisions
+  if(PS.enabled){const tot=revs.length||1;const seg=(n,c)=>n?el('i',{class:c,style:`width:${n/tot*100}%`}):null;
+    w.append(el('div',{class:'card'},el('div',{class:'card-h'},el('h2',{text:'Revisions'}),el('span',{class:'hint',text:`${revs.length} in your 90-day plan`})),
+      el('div',{class:'pg-stack'},seg(onTime,'s-on'),seg(late,'s-late'),seg(over,'s-over'),seg(up,'s-up')),
+      el('div',{class:'pg-legend'},...[['s-on','On time',onTime],['s-late','Late',late],['s-over','Overdue',over],['s-up','Upcoming',up]].map(([c,l,n])=>el('span',null,el('i',{class:c}),`${l} ${n}`))),
+      over?el('div',{class:'row',style:'margin-top:12px'},el('button',{class:'btn sm',onclick:goPlan},'Open timetable')):null));}
+  m.replaceChildren(w);}
+
+// ---------- focus mode and reading position
+function exitFocus(silent){if(!document.body.classList.contains('focus'))return;document.body.classList.remove('focus');const b=document.getElementById('focusExit');if(b)b.remove();if(!silent)window.scrollTo({top:Math.max(0,scrollY)});}
+function toggleFocus(){if(document.body.classList.contains('focus')){exitFocus();return;}if(view!=='topic')return;
+  document.body.classList.add('focus');closeMenu();
+  if(!document.getElementById('focusExit'))document.body.append(el('button',{id:'focusExit',class:'btn focus-exit',onclick:()=>exitFocus(),title:'Exit focus mode (F or Esc)'},'✕ Exit focus'));
+  readBar();}
+var READPOS=lsGet('sh-read-pos',{}),readT=null;
+function notesGeom(){const b=document.getElementById('notesBody');if(!b||view!=='topic'||tab!=='notes')return null;const r=b.getBoundingClientRect();return{b,top:r.top+scrollY,h:Math.max(1,r.height)};}
+function readBar(){let bar=document.getElementById('readBar');const g=notesGeom();
+  if(!g){if(bar)bar.remove();return;}if(!bar){bar=el('div',{id:'readBar'},el('i'));document.body.append(bar);}
+  const p=Math.min(1,Math.max(0,(scrollY+innerHeight*0.35-g.top)/g.h));bar.firstChild.style.width=(p*100).toFixed(1)+'%';return p;}
+addEventListener('scroll',()=>{const p=readBar();if(p==null)return;clearTimeout(readT);readT=setTimeout(()=>{const g=notesGeom();if(!g)return;
+  const q=Math.min(1,Math.max(0,(scrollY-g.top+80)/g.h));if(q<0.03&&!READPOS[current])return;READPOS[current]={p:+q.toFixed(4),ts:Date.now()};lsSet('sh-read-pos',READPOS);
+  const c=document.getElementById('resumeChip');if(c&&q>0.03)c.remove();},400);},{passive:true});
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='f'||e.key==='F'){if(view==='topic'&&tab==='notes'&&!document.querySelector('.modal-bg')){e.preventDefault();toggleFocus();}}
+  else if(e.key==='Escape'&&document.body.classList.contains('focus'))exitFocus();});
+try{history.scrollRestoration='manual'}catch(e){}
+function afterTopic(){readBar();const g=notesGeom();if(!g)return;const s=READPOS[current];
+  if(s&&s.p>0.04&&s.p<0.97&&scrollY<200&&!document.getElementById('resumeChip')){
+    const chip=el('div',{id:'resumeChip',class:'resume'},el('span',{text:`You stopped about ${Math.round(s.p*100)}% through this chapter.`}),
+      el('button',{class:'btn sm primary',onclick:()=>{const g2=notesGeom();if(g2)window.scrollTo({top:g2.top+s.p*g2.h-80,behavior:'smooth'});chip.remove();}},'Continue reading'),
+      el('button',{class:'btn sm ghost',onclick:()=>chip.remove(),'aria-label':'Dismiss'},'✕'));
+    g.b.before(chip);}}
+
+// ---------- Android app: saving files, reminders, read-aloud, sign-in
+async function blobB64(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(r.error);r.readAsDataURL(blob);});}
+async function nativeSave(filename,blob){const FS=CP('Filesystem'),SH=CP('Share');
+  if(!FS){tell('Download didn’t complete','Saving files needs the latest Study Hub app. Download the newest APK from the Releases page.');return false;}
+  try{const data=await blobB64(blob);let saved='';
+    try{await FS.writeFile({path:'StudyHub/'+filename,data,directory:'DOCUMENTS',recursive:true});saved='Documents/StudyHub';}catch(e){}
+    const share=async()=>{const c=await FS.writeFile({path:filename,data,directory:'CACHE'});if(SH)await SH.share({title:filename,files:[c.uri],dialogTitle:'Open, save or send '+filename});};
+    if(saved){if(SH&&await ask('Saved',`${filename} was saved to ${saved} on your phone. You can also open it or send it to another app.`,'Open or share'))await share().catch(()=>{});}
+    else if(SH)await share();else{tell('Download didn’t complete','This phone didn’t allow saving the file.');return false;}
+    return true;}catch(e){if(!/cancel/i.test(String(e&&(e.message||e))))tell('Download didn’t complete',(e&&e.message)||'Please try again.');return false;}}
+async function nativeReminder(on,time){REM.on=on;REM.time=time||REM.time;lsSet('sh-remind',REM);const LN=CP('LocalNotifications');
+  if(!LN){REM.on=false;lsSet('sh-remind',REM);tell('Not available','Reminders need the latest Study Hub app. Download the newest APK from the Releases page.');return false;}
+  if(on){let p=await LN.checkPermissions().catch(()=>({display:'denied'}));if(p.display!=='granted')p=await LN.requestPermissions().catch(()=>({display:'denied'}));
+    if(p.display!=='granted'){REM.on=false;lsSet('sh-remind',REM);tell('Notifications are blocked','Allow notifications for Study Hub in your phone’s Settings → Apps → Study Hub → Notifications, then turn the reminder on again.');return false;}}
+  await scheduleNative();return true;}
+async function scheduleNative(){const LN=CP('LocalNotifications');if(!LN)return;
+  try{const pend=await LN.getPending();if(pend&&pend.notifications&&pend.notifications.length)await LN.cancel({notifications:pend.notifications.map(n=>({id:n.id}))});}catch(e){}
+  if(!REM.on)return;const[h,mi]=String(REM.time||'20:00').split(':').map(Number);const p=reminderPayload();const list=[];
+  for(let k=0;k<14;k++){const d=new Date();d.setDate(d.getDate()+k);d.setHours(h,mi,0,0);if(d<=new Date())continue;const day=p.days[pYmd(d)];
+    let title='Study Hub',body='Time for today’s study — 15 minutes keeps it fresh.';
+    if(p.plan&&day){if(!day.n&&!day.r&&!day.t)continue;const mins=day.n*25+day.r*8+(day.t?15:0);title=`Study Hub · Day ${day.day}`;
+      body=[day.n?`${day.n} new chapter${day.n>1?'s':''}`:'',day.r?`${day.r} revision${day.r>1?'s':''}`:'',day.t?'a test':''].filter(Boolean).join(' + ')+` · about ${mins} min`;}
+    list.push({id:7000+k,title,body,schedule:{at:d},smallIcon:'ic_stat_study',iconColor:'#4353FF',extra:{url:'#timetable'}});}
+  if(list.length){try{await LN.schedule({notifications:list});}catch(e){}}}
+async function nativeTestNotif(m){const LN=CP('LocalNotifications');if(!LN)return;
+  try{await LN.schedule({notifications:[{id:6999,title:m.title,body:m.body,schedule:{at:new Date(Date.now()+3000)},smallIcon:'ic_stat_study',iconColor:'#4353FF',extra:{url:'#timetable'}}]});}catch(e){}}
+function nativeTTS(){const T=CP('TextToSpeech');if(!T)return;let gen=0;
+  window.SpeechSynthesisUtterance=function(text){this.text=String(text||'');this.lang='en-IN';this.rate=1;this.pitch=1;this.volume=1;this.voice=null;};
+  const ss={speaking:false,pending:false,paused:false,onvoiceschanged:null,getVoices:()=>[],
+    speak(u){const g=++gen;ss.speaking=true;try{u.onstart&&u.onstart({});}catch(e){}
+      T.speak({text:u.text,lang:(u.voice&&u.voice.lang)||u.lang||'en-IN',rate:Math.max(.5,Math.min(2,u.rate||1)),pitch:u.pitch||1,volume:u.volume==null?1:u.volume,category:'playback'})
+        .then(()=>{if(g!==gen)return;ss.speaking=false;try{u.onend&&u.onend({});}catch(e){}})
+        .catch(e=>{if(g!==gen)return;ss.speaking=false;try{u.onerror&&u.onerror({error:String(e)});}catch(x){}});},
+    cancel(){gen++;ss.speaking=false;T.stop().catch(()=>{});},pause(){ss.cancel();},resume(){}};
+  try{Object.defineProperty(window,'speechSynthesis',{value:ss,configurable:true,writable:true});}catch(e){window.speechSynthesis=ss;}}
+function authErr(e){const c=(e&&e.code)||'';
+  if(/operation-not-allowed/.test(c))return tell('One setting needed in Firebase','Email sign-in isn’t switched on yet. In the Firebase console open Authentication → Sign-in method → Email/Password, turn it on and save. Then try again.');
+  if(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c))return tell('Wrong email or password','If you normally sign in with Google, first open the website on a computer, sign in with Google, click your account button and choose “Set app password”.');
+  if(/email-already-in-use|credential-already-in-use/.test(c))return tell('Email already registered','This email already has an account. Use Sign in instead, or reset the password.');
+  if(/weak-password/.test(c))return tell('Password too short','Use at least 6 characters.');
+  if(/invalid-email|missing-email/.test(c))return tell('Check the email','Enter the full email address of your account.');
+  if(/requires-recent-login/.test(c))return tell('Please sign in again','For security, sign out and sign back in, then set the password again.');
+  if(/network/.test(c))return tell('No connection','Check your internet connection and try again.');
+  return tell('Sign-in failed',(e&&e.message)||'Please try again.');}
+async function emailSignIn(){const em=el('input',{class:'field',type:'email',placeholder:'Email address',autocomplete:'email'}),
+    pw=el('input',{class:'field',type:'password',placeholder:'Password',autocomplete:'current-password',style:'margin-top:8px'});
+  const v=await modal({title:'Sign in to sync',body:el('div',null,el('p',{class:'hint',style:'margin:0 0 12px',text:'Use your Google account’s email and the app password you set on the website (account button → Set app password). Your notes, scores and timetable then sync between the website and this app.'}),em,pw),
+    buttons:[{label:'Cancel',value:null},{label:'Forgot password',value:'reset'},{label:'New account',value:'new'},{label:'Sign in',value:'in',primary:true}]});
+  if(!v)return;const A=FB.A,email=em.value.trim(),pass=pw.value;
+  try{if(v==='reset'){if(!email)return tell('Enter your email','Type your email address first, then tap Forgot password.');await A.sendPasswordResetEmail(FB.auth,email);return tell('Check your email',`A link to set a new password was sent to ${email}.`);}
+    if(v==='new')await A.createUserWithEmailAndPassword(FB.auth,email,pass);else await A.signInWithEmailAndPassword(FB.auth,email,pass);toast('Signed in');}
+  catch(e){authErr(e);}}
+async function setAppPassword(u){const pw=el('input',{class:'field',type:'password',placeholder:'New app password (6+ characters)',autocomplete:'new-password'}),
+    pw2=el('input',{class:'field',type:'password',placeholder:'Repeat password',autocomplete:'new-password',style:'margin-top:8px'});
+  const has=(u.providerData||[]).some(p=>p.providerId==='password');
+  const v=await modal({title:has?'Change app password':'Set app password',body:el('div',null,el('p',{class:'hint',style:'margin:0 0 12px',text:`Google sign-in doesn’t work inside the Android app. Set a password here, then in the app sign in with ${u.email} and this password to get the same progress.`}),pw,pw2),
+    buttons:[{label:'Cancel',value:null},{label:'Save password',value:true,primary:true}]});
+  if(!v)return;if(pw.value.length<6)return tell('Password too short','Use at least 6 characters.');if(pw.value!==pw2.value)return tell('Passwords don’t match','Type the same password twice.');
+  try{if(has)await FB.A.updatePassword(u,pw.value);else await FB.A.linkWithCredential(u,FB.A.EmailAuthProvider.credential(u.email,pw.value));
+    tell('App password saved',`In the Study Hub Android app, tap Sign in and use ${u.email} with this password.`);}catch(e){authErr(e);}}
+async function accountMenu(u){const v=await modal({title:'Signed in',body:`${u.email||u.displayName}\nYour progress syncs to your account.`,
+    buttons:[{label:'Close',value:null},{label:'Set app password',value:'pw'},{label:'Sign out',value:'out',primary:true}]});
+  if(v==='pw')setAppPassword(u);else if(v==='out'){await FB.A.signOut(FB.auth);toast('Signed out');}}
+if(isNative()){document.documentElement.classList.add('native');nativeTTS();
+  const LN=CP('LocalNotifications');if(LN){try{LN.addListener('localNotificationActionPerformed',()=>{if(PS.enabled)goPlan();else goHome();});}catch(e){}if(REM.on)scheduleNative();}
+  const APP=CP('App');if(APP){try{APP.addListener('backButton',()=>{if(document.querySelector('.modal-bg')){document.querySelector('.modal-bg').click();return;}
+    if(document.body.classList.contains('focus')){exitFocus();return;}if(document.getElementById('sidebar').classList.contains('open')){closeMenu();return;}
+    if(view==='quiz'&&quiz&&quiz.custom){const c=quiz.custom;leaveQuiz().then(ok=>{if(ok)c.back();});return;}
+    if(view!=='home')goHome();else APP.exitApp();});}catch(e){}}}
 applyCustom();{const h=location.hash.slice(1);if(h&&TOPICS.some(t=>t.id===h))current=h;}
 if(location.hash==='#import')view='import';
 else if(location.hash==='#starred')view='starred';
@@ -2627,6 +2936,7 @@ else if(location.hash==='#interview')view='interview';
 else if(location.hash==='#timetable'&&PS.enabled)view='plan';
 else if(!location.hash||location.hash==='#home'||location.hash==='#timetable')view='home';
 else if(!TOPICS.some(t=>t.id===location.hash.slice(1))&&location.hash!=='#starred'&&location.hash!=='#import'&&location.hash!=='#interview')view='home';
+if(location.hash==='#progress')view='progress';
 renderList();render();renderNav();initRuntime();
 })();
 </script>

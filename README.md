@@ -130,6 +130,19 @@ Top bar → **Modules** → turn on **Study plan & timetable**. This adds the **
 All days), progress tracking, ticks, moving topics to other dates, changing the start date, and a plan card on each
 topic. Turn it off to hide all of it; your data is kept.
 
+## Study features
+
+- **Revision check**: a revision in the timetable opens the chapter's *Remember this* points, then a
+  5-question check. It counts as done only at 70% or more; otherwise retake it.
+- **Missed questions** come back first in later checks and in *Progress → Practise missed* until you
+  answer each one right twice.
+- **Mixed tests**: the weekly test days and *Progress → Start mixed test* draw 20 questions from all the
+  chapters you have covered, across subjects.
+- **Progress** tab: chapters learned, average score, revisions on time, score by subject over 8 weeks,
+  and your weakest chapters.
+- **Focus mode** (button on a chapter, or press F; Esc to leave) hides everything but the notes. The app
+  remembers where you stopped reading and offers *Continue reading*.
+
 ## Notes on data
 
 - Signing in merges this browser's data with your cloud data (newest notes/plan win; attempts are combined).
@@ -151,7 +164,24 @@ publishes `StudyHub.apk` on the repository's **Releases** page under the tag `ap
   **Actions → Build Android APK → Run workflow**.
 - On the phone: open the Releases page, download `StudyHub.apk`, open it and allow installing from the browser.
 - The app carries its own copy of the notes and tests, so it works offline. Diagrams, AI features and
-  Excel/Word export still need the internet. Progress is stored inside the app on that phone.
+  Excel/Word export still need the internet.
+
+**What works differently in the app**
+
+- **Sign-in and sync (one setting needed).** Google's sign-in window is blocked inside Android apps, so
+  the app signs in with email and password instead. Do this once:
+  1. Firebase console → **Authentication → Sign-in method → Email/Password** → turn on → Save.
+  2. On the website (computer), sign in with Google, click your account button → **Set app password**.
+  3. In the app tap **Sign in** and use the same email with that password. Notes, scores, missed
+     questions and the timetable then sync between the website and the phone.
+     You can also tap **New account** in the app to start with email only.
+- **Downloads** (Word, PDF, Excel, offline copy) are saved to **Documents/StudyHub** on the phone, and
+  you can open or send them from the share sheet.
+- **Daily reminder**: Modules → Daily reminder. The app asks for notification permission and schedules
+  the next 14 days ("Day 12 · 1 new chapter + 2 revisions · about 40 min"). Opening the app refreshes
+  them. Tapping one opens the timetable.
+- **Listen** (read aloud) uses the phone's text-to-speech voice.
+- The phone's back button closes dialogs, leaves focus mode, then goes back to Home.
 
 **Keep updates installable (recommended, once).** Without a signing key each build is signed with a
 one-off key, and Android refuses to install a newer build over an older one until the old app is
