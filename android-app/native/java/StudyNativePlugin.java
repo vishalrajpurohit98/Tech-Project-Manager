@@ -8,6 +8,8 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.OpenableColumns;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
 import android.util.Base64;
 
 import com.getcapacitor.JSArray;
@@ -21,6 +23,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Study Hub native bridge.
@@ -182,6 +185,7 @@ public class StudyNativePlugin extends Plugin {
         cfg.key = call.getString("key", "");
         cfg.models = m;
         cfg.voice = call.getString("voice", "Kore");
+        cfg.phoneVoice = call.getString("phoneVoice", "");
         Double sp = call.getDouble("speed", 1.0);
         cfg.speed = sp == null ? 1f : sp.floatValue();
         ListenService.start(getContext(), cfg);
@@ -217,6 +221,55 @@ public class StudyNativePlugin extends Plugin {
         Double sp = call.getDouble("speed", 1.0);
         ListenService.setSpeed(sp == null ? 1f : sp.floatValue());
         call.resolve();
+    }
+
+    /** The phone's text-to-speech engine and its voices, for the voice picker. */
+    @PluginMethod
+    public void listenVoices(PluginCall call) {
+        final TextToSpeech[] holder = new TextToSpeech[1];
+        // Created on the main thread, so the init callback (also on the main thread) always sees it.
+        getActivity().runOnUiThread(() -> holder[0] = new TextToSpeech(getContext(), status -> {
+            TextToSpeech t = holder[0];
+            JSObject out = new JSObject();
+            JSArray arr = new JSArray();
+            try {
+                if (status == TextToSpeech.SUCCESS && t != null) {
+                    String eng = t.getDefaultEngine();
+                    out.put("engine", eng == null ? "" : eng);
+                    String label = eng;
+                    for (TextToSpeech.EngineInfo e : t.getEngines()) if (e.name.equals(eng)) label = e.label;
+                    out.put("engineLabel", label == null ? "" : label);
+                    Voice dv = null;
+                    try {
+                        dv = t.getDefaultVoice();
+                    } catch (Exception ignored) {
+                    }
+                    out.put("defaultVoice", dv == null ? "" : dv.getName());
+                    Set<Voice> vs = null;
+                    try {
+                        vs = t.getVoices();
+                    } catch (Exception ignored) {
+                    }
+                    if (vs != null) {
+                        for (Voice v : vs) {
+                            JSObject o = new JSObject();
+                            o.put("name", v.getName());
+                            o.put("locale", v.getLocale() == null ? "" : v.getLocale().toLanguageTag());
+                            o.put("quality", v.getQuality());
+                            o.put("network", v.isNetworkConnectionRequired());
+                            o.put("installed", v.getFeatures() == null || !v.getFeatures().contains("notInstalled"));
+                            arr.put(o);
+                        }
+                    }
+                }
+                out.put("voices", arr);
+                call.resolve(out);
+            } catch (Exception e) {
+                call.reject("Couldn't list the phone's voices", e);
+            } finally {
+                if (t != null) t.shutdown();
+            }
+        }));
     }
 
     @PluginMethod

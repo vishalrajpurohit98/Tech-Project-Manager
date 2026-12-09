@@ -3123,7 +3123,18 @@ function openTextSize(btn){if(document.getElementById('nzPop')){closeTextSize();
   setTimeout(()=>{const off=e=>{if(!document.getElementById('nzPop')){document.removeEventListener('pointerdown',off,true);return;}if(!pop.contains(e.target)&&!btn.contains(e.target)){closeTextSize();document.removeEventListener('pointerdown',off,true);}};document.addEventListener('pointerdown',off,true);},0);}
 
 // ---------- Listen in the Android app: natural voice, keeps playing with the screen off
-var LV=Object.assign({mode:'natural',voice:'Kore',speed:1},lsGet('sh-listen',{}));
+var LV=Object.assign({mode:'natural',voice:'Kore',speed:1,phoneVoice:''},lsGet('sh-listen',{}));
+var PHONEV=null;
+async function loadPhoneVoices(){const S=SN();if(PHONEV||!S||!S.listenVoices)return PHONEV;try{PHONEV=await S.listenVoices();}catch(e){PHONEV={voices:[]};}return PHONEV;}
+function localeName(tag){try{return new Intl.DisplayNames(['en'],{type:'language'}).of(tag);}catch(e){return tag;}}
+function voiceLabel(v){let n=String(v.name||'');const loc=String(v.locale||'');n=n.replace(new RegExp('^'+loc.replace(/[-_]/g,'[-_]')+'[-_]?','i'),'').replace(/^[a-z]{2,3}[-_][a-z]{2,3}[-_]/i,'').replace(/^x[-_]/i,'').replace(/[-_](local|network|language)$/i,'')||v.name;
+  return `${localeName(loc)} · ${n}${v.network?' · online':''}`;}
+function phoneVoiceOptions(){const d=PHONEV||{voices:[]};const vs=(d.voices||[]).filter(v=>/^en/i.test(v.locale||'')&&v.installed!==false)
+    .sort((a,b)=>String(a.locale).localeCompare(String(b.locale))||(b.quality||0)-(a.quality||0)||String(a.name).localeCompare(String(b.name))).slice(0,60);
+  const eng=d.engineLabel?` · ${d.engineLabel}`:'';const opts=[el('option',{value:'phone:'},`Phone’s chosen voice${eng}`)];
+  vs.forEach(v=>opts.push(el('option',{value:'phone:'+v.name},voiceLabel(v))));
+  if(LV.phoneVoice&&!vs.some(v=>v.name===LV.phoneVoice))opts.push(el('option',{value:'phone:'+LV.phoneVoice},LV.phoneVoice));return opts;}
+function phoneWho(){if(!LV.phoneVoice)return PHONEV&&PHONEV.engineLabel?`Phone voice · ${PHONEV.engineLabel}`:'Phone voice';const v=(PHONEV&&PHONEV.voices||[]).find(x=>x.name===LV.phoneVoice);return v?voiceLabel(v):'Phone voice';}
 const NVOICES=[['Kore','firm, clear'],['Charon','informative'],['Sulafat','warm'],['Achird','friendly'],['Puck','upbeat'],['Aoede','breezy'],['Iapetus','clear'],['Sadaltager','knowledgeable'],['Gacrux','mature'],['Vindemiatrix','gentle']];
 function useNativeListen(){const S=SN();return !!(isNative()&&S&&S.listenStart);}
 function listenSegments(chunks){const segs=[];let cur=null;
@@ -3141,7 +3152,7 @@ async function nativeListen(startAt){const S=SN();const body=document.getElement
     tell('The natural voice needs a Gemini key','Reading with the phone’s voice for now. To hear the natural voice, add your free Gemini API key in the AI tutor (✨) settings, then press Listen again.');}}
   TP={native:true,chunks,segs,i:Math.max(0,Math.min(segs.length-1,startAt||0)),playing:true,id:current,state:'preparing',src:mode};drawPlayer(true);hlSeg();
   const models=mode==='natural'?await ttsModels():[];if(!TP||!TP.native)return;
-  try{await S.listenStart({title:t?t.title.replace(/^FINALE:\s*/,''):'Study Hub',chapterId:current,segments:segs.map(s=>s.text),index:TP.i,mode,key:mode==='natural'?AI.key:'',models,voice:LV.voice,speed:LV.speed});}
+  try{await S.listenStart({title:t?t.title.replace(/^FINALE:\s*/,''):'Study Hub',chapterId:current,segments:segs.map(s=>s.text),index:TP.i,mode,key:mode==='natural'?AI.key:'',models,voice:LV.voice,phoneVoice:LV.phoneVoice||'',speed:LV.speed});}
   catch(e){TP=null;const p=document.getElementById('ttsbar');if(p)p.remove();tell('Can’t read aloud',(e&&e.message)||'Something went wrong starting the reader.');}}
 var LSN=false;
 function listenEvents(){const S=SN();if(LSN||!S||!S.addListener)return;LSN=true;
@@ -3155,13 +3166,15 @@ function nlPause(){const S=SN();if(!TP)return;if(TP.playing){TP.playing=false;TP
 function nlJump(d){const S=SN();if(!TP)return;TP.i=Math.max(0,Math.min(TP.segs.length-1,TP.i+d));TP.playing=true;TP.state='preparing';S.listenJump({index:TP.i}).catch(()=>{});hlSeg();drawPlayer();}
 function nlStop(){const S=SN();if(!TP||TP.nativeDone)return;TP.nativeDone=true;try{S&&S.listenStop&&S.listenStop().catch(()=>{});}catch(e){}}
 function nlDraw(full){let p=document.getElementById('ttsbar');if(!TP){if(p)p.remove();return;}
-  const status=TP.state==='preparing'?'Preparing…':`${Math.min(TP.i+1,TP.segs.length)}/${TP.segs.length}`;const who=TP.src==='natural'?`Natural · ${LV.voice}`:'Phone voice';
+  const status=TP.state==='preparing'?'Preparing…':`${Math.min(TP.i+1,TP.segs.length)}/${TP.segs.length}`;const who=TP.src==='natural'?`Natural · ${LV.voice}`:phoneWho();
   if(p&&p.dataset.native&&!full){p.querySelector('.tts-pos').textContent=status;p.querySelector('.tts-who').textContent=who;const pl=p.querySelector('.play');pl.textContent=TP.playing?'⏸':'▶';pl.title=TP.playing?'Pause':'Play';return;}
   if(!p){p=el('div',{class:'ttsbar',id:'ttsbar'});document.body.append(p);}p.dataset.built='1';p.dataset.native='1';
   const sp=el('select',{class:'field',title:'Speed','aria-label':'Speed'},...[0.8,1,1.2,1.4,1.6].map(r=>el('option',{value:r},r+'×')));sp.value=LV.speed;
   sp.onchange=()=>{LV.speed=+sp.value;lsSet('sh-listen',LV);const S=SN();S&&S.listenSpeed&&S.listenSpeed({speed:LV.speed}).catch(()=>{});};
-  const vs=el('select',{class:'field tts-nv',title:'Voice','aria-label':'Voice'},el('optgroup',{label:'Natural voices (Gemini)'},...NVOICES.map(([n,d])=>el('option',{value:'natural:'+n},`${n} · ${d}`))),el('option',{value:'phone'},'Phone voice'));
-  vs.value=LV.mode==='phone'?'phone':'natural:'+LV.voice;vs.onchange=()=>{const v=vs.value;if(v==='phone')LV.mode='phone';else{LV.mode='natural';LV.voice=v.slice(8);}lsSet('sh-listen',LV);nativeListen(TP?TP.i:0);};
+  const vs=el('select',{class:'field tts-nv',title:'Voice','aria-label':'Voice'},el('optgroup',{label:'Natural voices (Gemini)'},...NVOICES.map(([n,d])=>el('option',{value:'natural:'+n},`${n} · ${d}`))),el('optgroup',{label:'Phone voices (free, no limit)'},...phoneVoiceOptions()));
+  if(!PHONEV)loadPhoneVoices().then(()=>{if(TP&&TP.native&&document.getElementById('ttsbar'))nlDraw(true);});
+  vs.value=LV.mode==='phone'?'phone:'+(LV.phoneVoice||''):'natural:'+LV.voice;
+  vs.onchange=()=>{const v=vs.value;if(v.startsWith('phone:')){LV.mode='phone';LV.phoneVoice=v.slice(6);}else{LV.mode='natural';LV.voice=v.slice(8);}lsSet('sh-listen',LV);nativeListen(TP?TP.i:0);};
   p.replaceChildren(el('span',{class:'tts-ic',text:'🔊'}),el('span',{class:'tts-pos',text:status}),
     el('button',{class:'rd-btn',title:'Previous part','aria-label':'Previous part',onclick:()=>nlJump(-1)},'⏮'),
     el('button',{class:'rd-btn play',title:TP.playing?'Pause':'Play',onclick:pauseListen},TP.playing?'⏸':'▶'),

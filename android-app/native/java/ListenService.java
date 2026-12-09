@@ -73,6 +73,7 @@ public class ListenService extends Service implements AudioManager.OnAudioFocusC
 
     static class Config {
         String title, chapterId, mode, key, voice;
+        String phoneVoice = ""; // "" = the voice chosen in the phone's text-to-speech settings
         List<String> segments, models;
         int index;
         float speed = 1f;
@@ -117,6 +118,7 @@ public class ListenService extends Service implements AudioManager.OnAudioFocusC
     private final Map<String, CountDownLatch> ttsWait = new ConcurrentHashMap<>();
     private final Set<String> ttsFailed = ConcurrentHashMap.newKeySet();
     private String ttsVoiceName = "";
+    private String appliedFor = null;
 
     private final BroadcastReceiver noisy = new BroadcastReceiver() {
         @Override
@@ -738,7 +740,6 @@ public class ListenService extends Service implements AudioManager.OnAudioFocusC
         if (tts != null) return;
         tts = new TextToSpeech(getApplicationContext(), status -> {
             ttsReady = status == TextToSpeech.SUCCESS;
-            if (ttsReady) pickVoice();
             ttsInit.countDown();
         });
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
@@ -761,7 +762,33 @@ public class ListenService extends Service implements AudioManager.OnAudioFocusC
         });
     }
 
-    private void pickVoice() {
+    /** Use the voice picked in Study Hub, else the engine's own default voice if it is English, else the best English voice. */
+    private synchronized void applyVoice(String want) {
+        if (want == null) want = "";
+        if (want.equals(appliedFor)) return;
+        appliedFor = want;
+        try {
+            Voice chosen = null;
+            if (!want.isEmpty() && tts.getVoices() != null) {
+                for (Voice v : tts.getVoices()) if (want.equals(v.getName())) {
+                    chosen = v;
+                    break;
+                }
+            }
+            if (chosen == null) {
+                Voice dv = tts.getDefaultVoice();
+                if (dv != null && dv.getLocale() != null && "en".equals(dv.getLocale().getLanguage())) chosen = dv;
+            }
+            if (chosen == null) chosen = bestEnglish();
+            if (chosen != null) tts.setVoice(chosen);
+            else tts.setLanguage(new Locale("en", "IN"));
+            Voice cur = tts.getVoice();
+            ttsVoiceName = tts.getDefaultEngine() + "/" + (cur == null ? "" : cur.getName());
+        } catch (Exception ignored) {
+        }
+    }
+
+    private Voice bestEnglish() {
         try {
             Voice best = null;
             int bestScore = -1;
@@ -780,19 +807,16 @@ public class ListenService extends Service implements AudioManager.OnAudioFocusC
                     best = v;
                 }
             }
-            if (best != null) {
-                tts.setVoice(best);
-                ttsVoiceName = best.getName();
-            } else {
-                tts.setLanguage(new Locale("en", "IN"));
-            }
+            return best;
         } catch (Exception ignored) {
+            return null;
         }
     }
 
     private File device(String text) throws Exception {
         ttsInit.await(10, TimeUnit.SECONDS);
         if (!ttsReady) throw new Exception("the phone has no text-to-speech voice");
+        applyVoice(cfg == null ? "" : cfg.phoneVoice);
         File out = cacheFile("d|" + ttsVoiceName, text);
         if (out.exists() && out.length() > 100) return out;
         String id = "u" + System.nanoTime();

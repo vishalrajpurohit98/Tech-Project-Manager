@@ -195,6 +195,9 @@ publishes `StudyHub.apk` on the repository's **Releases** page under the tag `ap
   Sulafat) or the phone's voice in the player. The natural voice uses the Gemini API key you added in the
   AI tutor settings. Audio is saved on the phone, so replaying a chapter costs nothing. If the key's limit
   runs out, the phone's voice reads the rest.
+  *Phone voices* in the same list are free with no limit: **Phone's chosen voice** uses whatever engine and
+  voice you set in Android Settings → Text-to-speech output (for example a natural open-source engine such
+  as Marmalade TTS, SherpaTTS or VoxSherpa), or pick one of the phone's English voices by name.
 - **Home-screen widget**: long-press the home screen → Widgets → Study Hub. Shows today's plan (for example
   *Day 12 · 1 new chapter + 2 revisions · about 40 min left*) with a **Start** button that opens the next item.
 - **Shortcuts**: long-press the app icon for *Today's plan*, *Quick cards* and *Continue reading*.
