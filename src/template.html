@@ -890,6 +890,71 @@ html#mbs#mbs .toast{width:max-content;max-width:calc(100vw - 32px);text-align:ce
   html#mbs#mbs *, html#mbs#mbs *::before, html#mbs#mbs *::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
 </style>
+<style id="notes-colour">
+/* Colour and shape accents for the study notes (presentation only; the Book view keeps its own themes).
+   One colour per subject. Your own highlights stay yellow. */
+html#mbs#mbs#mbs .notes-body{--nc:#0E8A8F;--nc-on:#FFFFFF;
+  --ncs:color-mix(in srgb,var(--nc) 24%,transparent);--ncf:color-mix(in srgb,var(--nc) 12%,transparent);
+  --nc-key:#FFF6C7;--nc-keyb:#F5B800;
+  --nb-think:color-mix(in srgb,var(--think) 13%,var(--surface));--nb-ex:color-mix(in srgb,var(--ex) 12%,var(--surface));
+  --nb-rem:color-mix(in srgb,var(--nc-keyb) 26%,var(--surface))}
+html#mbs#mbs#mbs[data-theme="dark"] .notes-body{--ncs:color-mix(in srgb,var(--nc) 55%,transparent);
+  --ncf:color-mix(in srgb,var(--nc) 22%,transparent);--nc-key:#2A2408;--nc-keyb:#FACC15;
+  --nb-think:color-mix(in srgb,var(--think) 20%,var(--surface));--nb-ex:color-mix(in srgb,var(--ex) 20%,var(--surface))}
+html#mbs#mbs#mbs .notes-body[data-doc="Networking"]{--nc:#0E8A8F}
+html#mbs#mbs#mbs .notes-body[data-doc="API Integration"]{--nc:#5146D8}
+html#mbs#mbs#mbs .notes-body[data-doc="Cloud & AWS"]{--nc:#2B7FD0}
+html#mbs#mbs#mbs .notes-body[data-doc="Cybersecurity & Audits"]{--nc:#C2463F}
+html#mbs#mbs#mbs .notes-body[data-doc="AI for PMs"]{--nc:#8A4FC2}
+html#mbs#mbs#mbs .notes-body[data-doc="Coding & Software Dev"]{--nc:#4F7A14}
+
+/* section: coloured number and rule, with soft bubbles in the corner */
+html#mbs#mbs#mbs .notes-body .sec{background-image:
+  radial-gradient(circle at calc(100% - 34px) 30px,var(--ncf) 0 22px,transparent 23px),
+  radial-gradient(circle at calc(100% - 78px) 18px,var(--ncf) 0 10px,transparent 11px),
+  radial-gradient(circle at calc(100% - 66px) 54px,var(--ncf) 0 6px,transparent 7px);background-repeat:no-repeat}
+html#mbs#mbs#mbs .notes-body .sec-h{border-bottom:4px solid var(--nc);padding-bottom:10px;margin-bottom:14px}
+html#mbs#mbs#mbs .notes-body .sec-h .num{background:var(--nc);color:var(--nc-on);border-radius:50%!important}
+html#mbs#mbs#mbs .notes-body .sec li::before{background:var(--nc);border-radius:50%!important}
+
+/* key terms: full highlighter in the subject colour */
+html#mbs#mbs#mbs .notes-body .sec :is(p,li,td) strong{background:var(--ncs);padding:1px 5px;border-radius:5px!important;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+/* key points: a soft cloud */
+html#mbs#mbs#mbs .notes-body .short{position:relative;background-color:var(--nc-key);border:3px solid var(--nc-keyb);
+  border-radius:28px!important;padding:20px 24px;box-shadow:none;background-repeat:no-repeat;background-position:right 18px top 12px;background-size:120px 70px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 70'%3E%3Cpath d='M30 60a20 20 0 0 1-3-39.8A26 26 0 0 1 77 14a22 22 0 0 1 21 46z' fill='%23F5B800' fill-opacity='.28'/%3E%3C/svg%3E")}
+html#mbs#mbs#mbs .notes-body .short h4{background:var(--nc-keyb);color:#000;border-radius:999px!important;padding:5px 12px}
+html#mbs#mbs#mbs .notes-body .short h4::before{content:"⭐ "}
+
+/* callouts: thought cloud, speech bubble, pinned note */
+html#mbs#mbs#mbs .notes-body .callout{position:relative;box-shadow:none}
+html#mbs#mbs#mbs .notes-body .callout.think{background:var(--nb-think);border:2px solid var(--think);border-radius:28px!important;padding:14px 20px;margin-bottom:30px}
+html#mbs#mbs#mbs .notes-body .callout.think::before,html#mbs#mbs#mbs .notes-body .callout.think::after{content:"";position:absolute;
+  border-radius:50%!important;background:var(--nb-think);border:2px solid var(--think)}
+html#mbs#mbs#mbs .notes-body .callout.think::before{width:16px;height:16px;left:30px;bottom:-12px}
+html#mbs#mbs#mbs .notes-body .callout.think::after{width:9px;height:9px;left:18px;bottom:-24px}
+html#mbs#mbs#mbs .notes-body .callout.think > b::before{content:"💡 "}
+html#mbs#mbs#mbs .notes-body .callout.ex{background:var(--nb-ex);border:2px solid var(--ex);border-radius:18px!important;padding:14px 20px;margin-bottom:24px}
+html#mbs#mbs#mbs .notes-body .callout.ex::after{content:"";position:absolute;left:32px;bottom:-9px;width:14px;height:14px;
+  background:var(--nb-ex);border-right:2px solid var(--ex);border-bottom:2px solid var(--ex);transform:rotate(45deg)}
+html#mbs#mbs#mbs .notes-body .callout.ex > b::before{content:"💬 "}
+html#mbs#mbs#mbs .notes-body .callout.rem{background:var(--nb-rem);border:2px dashed var(--nc-keyb);border-radius:10px!important;padding:14px 20px}
+html#mbs#mbs#mbs .notes-body .callout.rem > b::before{content:"📌 "}
+
+/* tables: header in the subject colour */
+html#mbs#mbs#mbs .notes-body .tbl th, html#mbs#mbs#mbs .notes-body .tbl th *{background:var(--nc);color:var(--nc-on)}
+html#mbs#mbs#mbs .notes-body .tbl th *{background:none}
+
+/* "Remember this" box at the end of a chapter */
+html#mbs#mbs#mbs .notes-body .sec.sec-rem{background-color:var(--nc-key);background-image:none;border-color:var(--nc-keyb);border-radius:22px!important;box-shadow:6px 6px 0 var(--nc-keyb)}
+html#mbs#mbs#mbs .notes-body .sec.sec-rem .sec-h{border-bottom-color:var(--nc-keyb)}
+html#mbs#mbs#mbs .notes-body .sec.sec-rem .sec-h h3::before{content:"📌 "}
+html#mbs#mbs#mbs .notes-body .sec.sec-rem li{padding-left:30px;margin:10px 0}
+html#mbs#mbs#mbs .notes-body .sec.sec-rem li::before{content:"✔";background:none;width:auto;height:auto;left:4px;top:0;color:var(--nc);font-weight:800}
+html#mbs#mbs#mbs .notes-body .sec.sec-rem li strong{background:color-mix(in srgb,var(--nc-keyb) 55%,transparent)}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -923,9 +988,7 @@ const BUILTIN=JSON.parse(document.getElementById('builtin').textContent);
 const DOCS=[{name:'Networking',v:'--d-net'},{name:'API Integration',v:'--d-api'},{name:'Cloud & AWS',v:'--d-cld'},{name:'Cybersecurity & Audits',v:'--d-sec'},{name:'AI for PMs',v:'--d-ai'},{name:'Coding & Software Dev',v:'--d-dev'}];
 const docVar=n=>(DOCS.find(d=>d.name===n)||DOCS[0]).v;
 const SETS=[
- {n:1,name:'Foundations',concept:12,scenario:8,focus:'core definitions and how each idea works, plus straightforward workplace scenarios (test levels 1–3).'},
- {n:2,name:'Understanding',concept:10,scenario:10,focus:'why things matter, comparisons, trade-offs and cause-and-effect, with realistic project scenarios (test levels 2–4).'},
- {n:3,name:'Application',concept:6,scenario:14,focus:'applying the ideas in harder scenarios: go-lives, incidents, audits, partner integrations, choosing what to check or do next, and connecting several ideas (test levels 3–5).'}];
+ {n:1,name:'Application',concept:0,scenario:20,focus:'applying the ideas in realistic scenarios: go-lives, incidents, audits, partner integrations, choosing what to check or do next, and connecting several ideas (test levels 3–5).'}];
 const L='ABCD';
 const $=s=>document.querySelector(s);
 function el(tag,attrs,...kids){const e=document.createElement(tag);
@@ -1063,7 +1126,7 @@ function renderNotes(t){
   const out=document.createDocumentFragment(); const lines=t.notes.split('\n');
   const answers={}; lines.forEach(l=>{if(l.startsWith('@@A|')){const[,n,k,txt]=l.split('|');answers[n]={k:'ABCD'.indexOf(k),txt};}});
   let sec=null, body=null, ul=null, tbl=null, n=0;
-  const newSec=(title,num)=>{sec=el('section',{class:'sec'});const h=el('div',{class:'sec-h'});if(num)h.append(el('span',{class:'num',text:num}));h.append(el('h3',{text:title}));sec.append(h);out.append(sec);body=sec;ul=null;tbl=null;};
+  const newSec=(title,num)=>{sec=el('section',{class:'sec'+(/^Remember this/i.test(title)?' sec-rem':'')});const h=el('div',{class:'sec-h'});if(num)h.append(el('span',{class:'num',text:num}));h.append(el('h3',{text:title}));sec.append(h);out.append(sec);body=sec;ul=null;tbl=null;};
   const ensure=()=>{if(!body)newSec('Overview');};
   for(const line of lines){
     if(!line)continue;
@@ -1183,7 +1246,7 @@ function buildPrompt(t,s){
 
 Topic: ${t.id} — ${t.title}
 Document: ${t.doc}
-This is Set ${s.n} (${s.name}) of 3. Focus: ${s.focus}
+This is Set ${s.n} (${s.name}) of ${SETS.length}. Focus: ${s.focus}
 
 Write exactly 20 questions:
 - ${s.concept} "concept" questions (direct knowledge and understanding), and
@@ -1236,7 +1299,7 @@ function renderTopic(){
     el('button',{role:'tab','aria-selected':String(tab==='practice'),onclick:()=>{tab='practice';render();}},'Practice')));
   if(tab==='notes'){
     const rec=store.notes[t.id]||{}; let editing=false;
-    const body=el('div',{class:'notes-body',id:'notesBody'});
+    const body=el('div',{class:'notes-body',id:'notesBody','data-doc':t.doc});
     if(rec.html) body.append(cleanHTML(rec.html)); else body.append(renderNotes(t));
     bindNotes(body,t.id);
     body.addEventListener('input',()=>saveBody(t.id,body));
@@ -1265,7 +1328,7 @@ function renderTopic(){
     for(const s of SETS){
       const k=setKey(t.id,s.n), have=getSet(k), b=best(k), tries=store.attempts.filter(a=>a.key===k).length, isBusy=busy&&busy.key===k;
       const card=el('section',{class:'set'},
-        el('div',null,el('div',{class:'lvl',text:`Set ${s.n}`}),el('h3',{text:s.name}),el('div',{class:'mix',text:`${s.concept} concept · ${s.scenario} scenario`})));
+        el('div',null,el('div',{class:'lvl',text:`Set ${s.n}`}),el('h3',{text:s.name}),el('div',{class:'mix',text:s.concept?`${s.concept} concept · ${s.scenario} scenario`:`${s.scenario} scenario questions`})));
       if(have){card.append(el('div',null,el('div',{class:'score'},el('b',{text:b==null?'—':b+'%'}),el('span',{text:b==null?'Not taken yet':`best · latest ${latest(k)}% · ${tries} attempt${tries>1?'s':''}`})),
           el('div',{class:'bar',style:'margin-top:8px'},el('i',{style:`width:${b||0}%`}))));
         card.append(el('div',{class:'actions'},el('button',{class:'btn primary',disabled:!!busy,onclick:()=>startQuiz(t,s)},b==null?'Start test':'Retake'),
@@ -1316,7 +1379,7 @@ function renderResult(){
   const{t,s,set,pct}=quiz, n=set.questions.length, m=$('#main'), w=el('div',{class:'wrap',style:'max-width:760px'});
   const sc=set.questions.map((q,i)=>({q,i})).filter(x=>x.q.type==='scenario'), scOk=sc.filter(x=>quiz.answers[x.i]===x.q.answer).length;
   const col=pct>=90?'var(--good)':pct>=70?'var(--warn)':'var(--bad)';
-  const[title,msg]=pct>=90?['Excellent','Strong understanding. Move on to your next scheduled revision.']:pct>=70?['Good work','Review the questions you missed, then try the next set.']:pct>=50?['Getting there','Re-read the notes for the points you missed and retake in 2–3 days.']:['Needs another look','Go back through the notes, then retake Set 1.'];
+  const[title,msg]=pct>=90?['Excellent','Strong understanding. Move on to your next scheduled revision.']:pct>=70?['Good work','Review the questions you missed, then retake the test in a few days.']:pct>=50?['Getting there','Re-read the notes for the points you missed and retake in 2–3 days.']:['Needs another look','Go back through the notes, then retake Set 1.'];
   const C=2*Math.PI*52;
   const ring=el('div',{class:'ring'});ring.innerHTML=`<svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--surface-2)" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}"/></svg>`;
   ring.append(el('b',{text:pct+'%'}));
@@ -1481,7 +1544,7 @@ async function fetchModels(){
 }
 function sysPrompt(c){
   const t=TOPICS.find(x=>x.id===c.topicId);
-  const notes=(t?topicText(t):'').slice(0,9000);
+  const notes=(t?topicText(t):'').slice(0,32000);
   return `You are a friendly, patient tutor helping a project manager who works in Indian fintech/banking learn "${t?t.doc:''}". Current topic: "${t?t.title:''}".
 How to answer:
 - Explain in plain, simple English, as if to a smart beginner. Short sentences. Avoid jargon; if you must use a term, explain it in brackets.

@@ -1,0 +1,7 @@
+{
+  "appId": "com.vishalrajpurohit.studyhub",
+  "appName": "Study Hub",
+  "webDir": "www",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}

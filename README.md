@@ -1,6 +1,6 @@
 # Study Hub
 
-Notes, practice tests (9,780 questions across 6 subjects), a 90-day study plan with timetable and calendar,
+Notes, practice tests (960 scenario questions across 6 subjects, 8 chapters each), a 90-day study plan with timetable and calendar,
 an AI tutor (Google Gemini), and Word/PDF/Excel export — in a single web page.
 
 With Firebase configured, you sign in with Google and your progress (test scores, notes, highlights,
@@ -16,8 +16,8 @@ Without Firebase, everything still works and is saved in the browser only.
 | `index.html` | The built app. This is what gets deployed. |
 | `config.js` | Your Firebase web config (`window.FIREBASE_CONFIG`). `null` = local-only mode. |
 | `src/template.html` | App source (HTML, CSS, JavaScript). |
-| `data/notes.json` | Notes for all 163 topics. |
-| `data/questions.json` | Built-in practice sets (3 per topic). |
+| `data/notes.json` | Notes for all 48 chapters (6 subjects × 8 chapters). |
+| `data/questions.json` | Built-in practice sets (one 20-question scenario set per chapter). |
 | `data/plan.json` | 90-day plan (from `90-Day-Study-Plan.xlsx`). |
 | `tools/build.py` | Rebuilds `index.html` from `src/` and `data/`. |
 | `firestore.rules` | Security rules: each user can only access their own data. |
@@ -139,5 +139,34 @@ topic. Turn it off to hide all of it; your data is kept.
 ## Updating content
 
 - Notes: edit `data/notes.json`. Questions: edit `data/questions.json`. Plan: edit `data/plan.json`
-  (`start` date and `days` with `n` = new topic ids, `r` = revision topic ids, `t` = test text).
+  (`start` date and `days` with `n` = new chapter ids, `r` = revision chapter ids, `t` = test text).
 - Run `python tools/build.py`, commit, push.
+
+## Android app (APK)
+
+The workflow `.github/workflows/build-apk.yml` wraps the built app in an Android app (Capacitor) and
+publishes `StudyHub.apk` on the repository's **Releases** page under the tag `apk-latest`.
+
+- It runs on every push to `main` that changes the app, and can be started by hand from
+  **Actions → Build Android APK → Run workflow**.
+- On the phone: open the Releases page, download `StudyHub.apk`, open it and allow installing from the browser.
+- The app carries its own copy of the notes and tests, so it works offline. Diagrams, AI features and
+  Excel/Word export still need the internet. Progress is stored inside the app on that phone.
+
+**Keep updates installable (recommended, once).** Without a signing key each build is signed with a
+one-off key, and Android refuses to install a newer build over an older one until the old app is
+uninstalled (which clears its saved progress). To avoid that, create a key once and store it as secrets:
+
+```bash
+keytool -genkeypair -v -keystore studyhub.jks -alias studyhub -keyalg RSA -keysize 2048 -validity 10000
+base64 -w0 studyhub.jks      # copy the output
+```
+
+In the repository: **Settings → Secrets and variables → Actions → New repository secret**
+
+- `ANDROID_KEYSTORE_BASE64`: the base64 text
+- `ANDROID_KEYSTORE_PASSWORD`: the password you typed (use the same one for the key)
+
+Keep `studyhub.jks` safe and never commit it.
+
+The wrapper settings (app name, app id) are in `android-app/capacitor.config.json`.
