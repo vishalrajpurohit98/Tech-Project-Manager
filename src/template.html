@@ -460,12 +460,12 @@ html#mbs#mbs#mbs .notes-body .tbl th, html#mbs#mbs#mbs .notes-body .tbl th *{bac
 html#mbs#mbs#mbs .notes-body .tbl th *{background:none}
 
 /* "Remember this" box at the end of a chapter */
-html#mbs#mbs#mbs .notes-body .sec.sec-rem{background-color:var(--nc-key);background-image:none;border-color:var(--nc-keyb);border-radius:22px!important;box-shadow:6px 6px 0 var(--nc-keyb)}
+html#mbs#mbs#mbs .notes-body .sec.sec-rem{background-color:var(--nc-key);background-image:none;border:2px solid var(--nc-keyb);border-radius:22px!important;box-shadow:none}
 html#mbs#mbs#mbs .notes-body .sec.sec-rem .sec-h{border-bottom-color:var(--nc-keyb)}
 html#mbs#mbs#mbs .notes-body .sec.sec-rem .sec-h h3::before{content:"📌 "}
-html#mbs#mbs#mbs .notes-body .sec.sec-rem li{padding-left:30px;margin:10px 0}
+html#mbs#mbs#mbs .notes-body .sec.sec-rem li{padding-left:30px;margin:12px 0;line-height:1.6}
 html#mbs#mbs#mbs .notes-body .sec.sec-rem li::before{content:"✔";background:none;width:auto;height:auto;left:4px;top:0;color:var(--nc);font-weight:800}
-html#mbs#mbs#mbs .notes-body .sec.sec-rem li strong{background:color-mix(in srgb,var(--nc-keyb) 55%,transparent)}
+html#mbs#mbs#mbs .notes-body .sec.sec-rem li strong{background:none;padding:0;font-weight:800}
 </style>
 </head>
 <body>
@@ -897,7 +897,7 @@ function renderResult(){
   ring.append(el('b',{text:pct+'%'}));
   w.append(el('div',{class:'meta'},el('span',{class:'pill',text:`Set ${s.n} · ${s.name}`}),el('span',{class:'pill',text:t.title.replace(/^FINALE:\s*/,'')})));
   w.append(el('div',{class:'result'},ring,el('div',null,el('h2',{text:title}),el('p',{text:msg}),
-    el('div',{class:'stats'},el('span',null,el('strong',{text:`${quiz.correct}/${n}`}),' correct'),el('span',null,el('strong',{text:`${scOk}/${sc.length}`}),' scenarios')),
+    el('div',{class:'stats'},el('span',null,el('strong',{text:`${quiz.correct}/${n}`}),' correct'),(sc.length<n?el('span',null,el('strong',{text:`${scOk}/${sc.length}`}),' scenarios'):el('span',null,el('strong',{text:`${n-quiz.correct}`}),' to review'))),
     el('div',{class:'row'},el('button',{class:'btn primary',onclick:()=>startQuiz(t,s)},'Retake'),
       el('button',{class:'btn',onclick:()=>downloadSet(t,s,quiz)},'Excel'),
       el('button',{class:'btn ghost',onclick:()=>{view='topic';quiz=null;render();}},'Back to topic')))));

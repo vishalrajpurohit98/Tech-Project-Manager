@@ -829,12 +829,12 @@ html#mbs#mbs#mbs .notes-body .tbl th, html#mbs#mbs#mbs .notes-body .tbl th *{bac
 html#mbs#mbs#mbs .notes-body .tbl th *{background:none}
 
 /* "Remember this" box at the end of a chapter */
-html#mbs#mbs#mbs .notes-body .sec.sec-rem{background-color:var(--nc-key);background-image:none;border-color:var(--nc-keyb);border-radius:22px!important;box-shadow:6px 6px 0 var(--nc-keyb)}
+html#mbs#mbs#mbs .notes-body .sec.sec-rem{background-color:var(--nc-key);background-image:none;border:2px solid var(--nc-keyb);border-radius:22px!important;box-shadow:none}
 html#mbs#mbs#mbs .notes-body .sec.sec-rem .sec-h{border-bottom-color:var(--nc-keyb)}
 html#mbs#mbs#mbs .notes-body .sec.sec-rem .sec-h h3::before{content:"📌 "}
-html#mbs#mbs#mbs .notes-body .sec.sec-rem li{padding-left:30px;margin:10px 0}
+html#mbs#mbs#mbs .notes-body .sec.sec-rem li{padding-left:30px;margin:12px 0;line-height:1.6}
 html#mbs#mbs#mbs .notes-body .sec.sec-rem li::before{content:"✔";background:none;width:auto;height:auto;left:4px;top:0;color:var(--nc);font-weight:800}
-html#mbs#mbs#mbs .notes-body .sec.sec-rem li strong{background:color-mix(in srgb,var(--nc-keyb) 55%,transparent)}
+html#mbs#mbs#mbs .notes-body .sec.sec-rem li strong{background:none;padding:0;font-weight:800}
 </style>
 </head>
 <body>
@@ -1348,7 +1348,7 @@ function renderResult(){
   ring.append(el('b',{text:pct+'%'}));
   w.append(el('div',{class:'meta'},el('span',{class:'pill',text:`Set ${s.n} · ${s.name}`}),el('span',{class:'pill',text:t.title.replace(/^FINALE:\s*/,'')})));
   w.append(el('div',{class:'result'},ring,el('div',null,el('h2',{text:title}),el('p',{text:msg}),
-    el('div',{class:'stats'},el('span',null,el('strong',{text:`${quiz.correct}/${n}`}),' correct'),el('span',null,el('strong',{text:`${scOk}/${sc.length}`}),' scenarios')),
+    el('div',{class:'stats'},el('span',null,el('strong',{text:`${quiz.correct}/${n}`}),' correct'),(sc.length<n?el('span',null,el('strong',{text:`${scOk}/${sc.length}`}),' scenarios'):el('span',null,el('strong',{text:`${n-quiz.correct}`}),' to review'))),
     el('div',{class:'row'},el('button',{class:'btn primary',onclick:()=>startQuiz(t,s)},'Retake'),
       el('button',{class:'btn',onclick:()=>downloadSet(t,s,quiz)},'Excel'),
       el('button',{class:'btn ghost',onclick:()=>{view='topic';quiz=null;render();}},'Back to topic')))));
@@ -2041,7 +2041,7 @@ async function diagramPng(b){if(b.kind==='raster'){const img=await new Promise((
 async function resolveImages(B){for(const b of B){if(b.k!=='img')continue;try{Object.assign(b,await diagramPng(b));}catch(e){b.failed=true;}}return B;}
 
 // ---------- Book view (Kindle-style reader)
-const RS=Object.assign({theme:'paper',font:'serif',size:19,spacing:1.65,width:'normal'},lsGet('sh-reader',{}));
+const RS=Object.assign({theme:(document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches))?'night':'paper',font:'serif',size:19,spacing:1.65,width:'normal'},lsGet('sh-reader',{}));
 const RPOS=lsGet('sh-reader-pos',{});
 let R=null;
 function saveRS(){lsSet('sh-reader',RS);}
@@ -2351,7 +2351,7 @@ function cardsFor(t){const out=[];const add=(id,kind,front,back)=>{if(front&&bac
     const ls=t.notes.split('\n');ls.forEach((l,i)=>{if(l.startsWith('@@Q|')){const a=ls.slice(i+1).find(x=>x.startsWith('@@A|'));if(a){const qs=l.slice(4).split('|');const ans=plain(a.slice(4).split('|')[0]);add('q'+i,'Check yourself',plain(qs[0]),ans);}}});}
   else{const d=document.createElement('div');d.innerHTML=t.html||'';d.querySelectorAll('li,p').forEach((n,i)=>{const s=n.querySelector('strong');if(!s||n.firstChild!==s&&n.firstChild.firstChild!==s)return;const term=s.textContent.replace(/[:.]$/,'').trim();const rest=n.textContent.slice(s.textContent.length).replace(/^\s*[:—–-]\s*/,'').trim();if(term.split(/\s+/).length<=6&&rest.length>=12)add('c'+i,'Key term',term,rest);});
     d.querySelectorAll('tr').forEach((tr,i)=>{const c=tr.querySelectorAll('td');if(c.length>=2&&tr.parentNode.firstChild!==tr)add('ct'+i,'Key term',c[0].textContent.trim(),c[1].textContent.trim());});}
-  const s1=getSet(setKey(t.id,1));if(s1)s1.questions.filter(q=>q.type==='concept').slice(0,10).forEach((q,i)=>add('s1'+i,'Concept',q.q,q.options[q.answer]+(q.explanation?' — '+q.explanation:'')));
+  const s1=getSet(setKey(t.id,1));if(s1)s1.questions.slice(0,10).forEach((q,i)=>add('s1'+i,'Scenario',q.q,q.options[q.answer]+(q.explanation?' — '+q.explanation:'')));
   const seen=new Set();return out.filter(c=>{const k=c.front.toLowerCase();if(seen.has(k))return false;seen.add(k);return true;});}
 let FC=null;
 function openCards(scope){const t=TOPICS.find(x=>x.id===current);if(!t)return;const topics=scope==='subject'?TOPICS.filter(x=>x.doc===t.doc):[t];
