@@ -923,7 +923,11 @@ html#mbs#mbs .pg-act + .pg-act{border-left:1px solid var(--line-soft,var(--line)
 html#mbs#mbs .pg-act:first-child{padding-left:0}
 html#mbs#mbs .pg-act p{margin:4px 0 0}
 html#mbs#mbs .pg-act .btn{flex:none}
-html#mbs#mbs .pg-row{display:grid;grid-template-columns:12px minmax(0,1fr) 150px 56px;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line-soft,var(--line))}
+html#mbs#mbs .pg-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 0;border-top:1px solid var(--line-soft,var(--line))}
+html#mbs#mbs .pg-row>.pg-dot{flex:none}
+html#mbs#mbs .pg-row>.pg-name{flex:1 1 0;min-width:0}
+html#mbs#mbs .pg-row>.spark{flex:none}
+html#mbs#mbs .pg-row>.pg-score{flex:none;min-width:84px;white-space:nowrap}
 html#mbs#mbs .pg-row:first-of-type{border-top:0}
 html#mbs#mbs .pg-dot{width:12px;height:12px;border-radius:50%;background:var(--c)}
 html#mbs#mbs .pg-name{display:flex;flex-direction:column;min-width:0}
@@ -948,8 +952,9 @@ html#mbs#mbs .stat.bad .s-s{color:var(--bad);font-weight:700}
   html#mbs#mbs .pg-acts{grid-template-columns:1fr}
   html#mbs#mbs .pg-act{padding:12px 0}
   html#mbs#mbs .pg-act + .pg-act{border-left:0;border-top:1px solid var(--line-soft,var(--line))}
-  html#mbs#mbs .pg-row{grid-template-columns:12px minmax(0,1fr) 46px;grid-template-areas:"d n s" ". k k"}
-  html#mbs#mbs .pg-row .spark{grid-column:2 / 4;width:100%;max-width:260px}
+  html#mbs#mbs .pg-row>.pg-score{min-width:0}
+  html#mbs#mbs .pg-row>.spark{order:5;flex:1 0 100%;width:100%;max-width:260px;height:34px;margin-left:26px}
+  html#mbs#mbs .pg-row>.spark-none{display:none}
   html#mbs#mbs .pg-weak{flex-direction:column;align-items:flex-start}
 }
 
@@ -983,7 +988,7 @@ html#mbs#mbs .why-not em{font-style:normal;font-weight:700;color:var(--bad)}
 html#mbs#mbs .rq .why .why-not{margin-top:10px}
 /* progress: empty score */
 html#mbs#mbs .pg-score.none{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}
-html#mbs#mbs .pg-score.none small{font-size:11.5px;font-weight:600;color:var(--muted)}
+html#mbs#mbs .pg-score.none small{font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
 /* find in notes */
 html#mbs#mbs mark.nsh{background:#FFE16A;color:#1b1b1b;border-radius:3px;padding:0 1px;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
 html#mbs#mbs mark.nsh.cur{background:#FF9F1C;box-shadow:0 0 0 2px #FF9F1C}
@@ -1029,7 +1034,7 @@ html#mbs#mbs .al-box .btn{margin-top:8px;min-width:160px}
 html#mbs#mbs .ttsbar .tts-nv{display:inline-block;max-width:170px}
 html#mbs#mbs #appUpd{max-width:min(560px,calc(100vw - 20px));width:max-content;flex-wrap:wrap;row-gap:6px}
 html#mbs#mbs #appUpd span{flex:1 1 180px}
-@media (max-width:760px){html#mbs#mbs .ttsbar .tts-nv{max-width:118px}html#mbs#mbs #appUpd{left:10px;right:10px;transform:none;width:auto}}
+@media (max-width:760px){html#mbs#mbs .ttsbar .tts-nv{max-width:118px}html#mbs#mbs #appUpd{left:10px;right:10px;transform:none;width:auto;justify-content:flex-end}html#mbs#mbs #appUpd span{flex:1 1 100%}}
 /* chapter search bar */
 html#mbs#mbs .csearch{display:flex;align-items:center;gap:6px;margin:10px 0 14px;padding:6px 8px 6px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;position:sticky;top:66px;z-index:30;transition:box-shadow .15s}
 html#mbs#mbs .csearch.active{box-shadow:var(--shadow);border-color:var(--accent)}
@@ -1045,6 +1050,26 @@ html#mbs#mbs .meta .review-flag{margin-left:auto;border:1px solid color-mix(in s
 html#mbs#mbs .meta .review-flag:hover{background:color-mix(in srgb,var(--bad) 20%,transparent)}
 /* My notes only at the end, when it has text */
 html#mbs#mbs .mine.mine-end{margin-top:22px}
+/* progress: weakest chapter names wrap inside the screen */
+html#mbs#mbs .pg-weak>.pg-name{flex:1 1 0;min-width:0}
+html#mbs#mbs .pg-weak>.pg-name strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:700px){html#mbs#mbs .pg-weak>.pg-name{flex:none;width:100%}}
+/* tablets and small laptops: top tabs show icons only so the bar fits */
+@media (min-width:721px) and (max-width:920px){
+  html#mbs#mbs .modenav button{padding:6px 10px;position:relative}
+  html#mbs#mbs .modenav button>span:not(.badge){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  html#mbs#mbs .modenav button .badge{position:absolute;top:-4px;right:-6px;margin:0}
+}
+/* listen bar fits small phones; scroll-to-top button moves above it */
+@media (max-width:400px){
+  html#mbs#mbs .ttsbar{gap:2px;padding-left:6px;padding-right:6px}
+  html#mbs#mbs .ttsbar .rd-btn{min-width:34px;padding:0 4px}
+  html#mbs#mbs .ttsbar select.field{padding-left:6px;padding-right:18px}
+  html#mbs#mbs .ttsbar .tts-nv{max-width:92px}
+}
+html#mbs#mbs body.has-tts .totop{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+/* dark: search matches in the side panel stay readable */
+html#mbs#mbs[data-theme="dark"] .snip b{background:#6B5A12;color:#fff}
 </style>
 </head>
 <body>
@@ -1701,7 +1726,7 @@ async function openDocDownload(){
   const fmt=await modal({title:'Download notes',body:el('div',null,el('label',{text:'Subject'}),sel,info),buttons:[{label:'Cancel',value:null},{label:'PDF',value:'pdf'},{label:'Word (.docx)',value:'docx',primary:true}]});
   if(!fmt)return; const name=sel.value, file=name.replace(/[^A-Za-z0-9]+/g,'-').replace(/-+$/,'');
   const wait=el('div',{class:'modal-bg'},el('div',{class:'modal'},el('h3',null,'Preparing your document…'),el('p',{text:'This takes a few seconds.'})));document.body.append(wait);
-  try{ if(fmt==='docx'){if(!window.JSZip)throw new Error('lib');const blob=await buildDocx(name);wait.remove();await saveBlob(file+'-Notes.docx',blob);}
+  try{ if(fmt==='docx'){if(!window.JSZip&&!await needLib('JSZip',1))throw new Error('lib');const blob=await buildDocx(name);wait.remove();await saveBlob(file+'-Notes.docx',blob);}
        else{if(!window.jspdf)throw new Error('lib');await new Promise(r=>setTimeout(r,30));const blob=await buildPdf(name);wait.remove();await saveBlob(file+'-Notes.pdf',blob);} }
   catch(e){wait.remove();tell('Couldn’t create the document',e&&e.message==='lib'?'The export tools are still loading. Try again in a moment.':'Something went wrong while building the file. Please try again.');}
 }
@@ -2162,7 +2187,7 @@ addEventListener('scroll',()=>toTop.classList.toggle('show',scrollY>700),{passiv
 // keyboard: / or Ctrl+K to search
 addEventListener('keydown',e=>{const tg=(e.target.tagName||'').toLowerCase();if(tg==='input'||tg==='textarea'||e.target.isContentEditable)return;
   if(false&&e.key.toLowerCase()==='b'&&!e.ctrlKey&&!e.metaKey&&view==='topic'&&!document.body.classList.contains('reading')&&!document.querySelector('.modal-bg')){openReader(current);return;}
-  if(e.key==='/'||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')){if(view==='quiz')return;e.preventDefault();if(innerWidth<=900){$('#sidebar').classList.add('open');$('#scrim').classList.add('open');}$('#search').focus();}});
+  if(e.key==='/'||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')){if(view==='quiz')return;if(e.key==='/'&&view==='topic'&&tab==='notes')return;e.preventDefault();if(innerWidth<=900){$('#sidebar').classList.add('open');$('#scrim').classList.add('open');}$('#search').focus();}});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='progress')goProgress();else if(h==='interview')goInterview();else if(h==='starred')goStarred();else if(h==='import')goImport();else if(h==='home')goHome();else if(h==='timetable'&&PS.enabled)goPlan();else if(TOPICS.some(t=>t.id===h)&&(h!==current||view!=='topic'))go(h);});
 $('#sideImp').addEventListener('click',goImport);$('#sideIv').addEventListener('click',()=>goInterview());
 $('.logo').style.cursor='pointer';$('.logo').addEventListener('click',goHome);
@@ -2750,12 +2775,12 @@ async function save(wb,filename){
   const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
   await saveBlob(filename,new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
 }
-function downloadSet(t,s,q){const set=getSet(setKey(t.id,s.n)),wb=XLSX.utils.book_new();
+async function downloadSet(t,s,q){if(!await needLib('XLSX'))return;const set=getSet(setKey(t.id,s.n)),wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,sheet(qRows(set,q&&q.done?q.answers:null),QW),'Questions');
   const att=store.attempts.filter(a=>a.key===setKey(t.id,s.n));
   if(att.length)XLSX.utils.book_append_sheet(wb,sheet(att.map(a=>({'Date':new Date(a.date).toLocaleString(),'Correct':a.correct,'Total':a.total,'Score %':a.pct})),[22,9,9,9]),'My scores');
   save(wb,`${t.id}-Set${s.n}.xlsx`);}
-$('#dlAll').addEventListener('click',()=>{const wb=XLSX.utils.book_new();
+$('#dlAll').addEventListener('click',async()=>{if(!await needLib('XLSX'))return;const wb=XLSX.utils.book_new();
   const sets=Object.values(Object.assign({},BUILTIN,store.sets)).sort((a,b)=>TOPICS.findIndex(t=>t.id===a.topic)-TOPICS.findIndex(t=>t.id===b.topic)||a.set-b.set);
   XLSX.utils.book_append_sheet(wb,sheet(sets.flatMap(s=>qRows(s)),QW),'All questions');
   const res=store.attempts.slice().sort((a,b)=>a.ts-b.ts).map(a=>({'Date':new Date(a.date).toLocaleString(),'Chapter ID':a.topic,'Chapter':a.title,'Document':a.doc,'Set':a.set,'Correct':a.correct,'Total':a.total,'Score %':a.pct,'Action':a.pct>=90?'Continue scheduled revision':a.pct>=70?'Revise weak areas':a.pct>=50?'Extra revision in 2–3 days':'Relearn and restart'}));
@@ -2893,7 +2918,7 @@ function renderProgress(){const m=$('#main'),w=el('div',{class:'wrap progress'})
     const learnedN=ids.filter(id=>learned.includes(id)).length;
     subj.append(el('div',{class:'pg-row',style:`--c:var(${docVar(d.name)})`},el('span',{class:'pg-dot'}),
       el('div',{class:'pg-name'},el('strong',{text:d.name}),el('span',{class:'hint',text:`${learnedN}/${ids.length} learned`})),
-      sparkline(series),sAvg==null?el('span',{class:'pg-score none'},el('b',{text:'—'}),el('small',{text:'no tests yet'})):el('span',{class:'pg-score'+(sAvg>=80?' good':sAvg>=70?' ok':' bad'),text:sAvg+'%'})));});
+      series.some(v=>v!=null)?sparkline(series):el('span',{class:'spark spark-none','aria-hidden':'true'}),sAvg==null?el('span',{class:'pg-score none'},el('b',{text:'—'}),el('small',{text:'no tests yet'})):el('span',{class:'pg-score'+(sAvg>=80?' good':sAvg>=70?' ok':' bad'),text:sAvg+'%'})));});
   w.append(subj);
   // weakest chapters
   const weak=Object.values(lastBy).map(a=>({a,t:TOPICS.find(t=>t.id===a.topic),miss:missedCount(a.topic)})).filter(x=>x.t&&(x.a.pct<80||x.miss))
@@ -3205,6 +3230,10 @@ function nlDraw(full){let p=document.getElementById('ttsbar');if(!TP){if(p)p.rem
 
 // ---------- Share to Study Hub (text, links and PDFs from other apps)
 const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',PDFW='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+// Export tools come from a CDN on the web. If one failed to load (first visit offline, flaky network), try again on demand.
+var LIBS={XLSX:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',JSZip:'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'};
+function needLib(name,quiet){if(window[name])return Promise.resolve(true);
+  var u=LIBS[name]+(LIBS[name].indexOf('http')===0?'?retry='+Date.now():'');return Promise.race([loadScript(u),new Promise((r,j)=>setTimeout(j,15000))]).then(()=>!!window[name],()=>false).then(ok=>{if(!ok&&!quiet)tell('Couldn’t make the file','The Excel tool didn’t load. Check your internet connection and try again.');return ok;});}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.append(s);});}
 async function pdfText(b64){if(!window.pdfjsLib)await loadScript(PDFJS);window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFW;
   const bin=atob(b64);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
@@ -3299,6 +3328,9 @@ addEventListener('resize',csSticky);
 // ---------- "Needs review" in the chapter's top-right corner
 function reviewBadge(t){if(!isWeak(t))return null;const ws=weakSets(t);const tip=ws.length?'Latest: '+ws.map(x=>`Set ${x.s.n} ${x.l}%`).join(', ')+'. Re-read, then retake until 70%+.':'Score below 70%. Re-read, then retake.';
   return el('button',{class:'review-flag',title:tip,'aria-label':'Needs review. '+tip,onclick:()=>{tab='practice';render();window.scrollTo(0,0);}},'⚠ Needs review');}
+
+// keep the scroll-to-top button clear of the Listen player
+try{new MutationObserver(()=>document.body.classList.toggle('has-tts',!!document.getElementById('ttsbar'))).observe(document.body,{childList:true});}catch(e){}
 applyCustom();{const h=location.hash.slice(1);if(h&&TOPICS.some(t=>t.id===h))current=h;}
 if(location.hash==='#import')view='import';
 else if(location.hash==='#starred')view='starred';
