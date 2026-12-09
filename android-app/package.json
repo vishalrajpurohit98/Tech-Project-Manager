@@ -4,6 +4,7 @@
   "private": true,
   "description": "Android wrapper for Study Hub (built by GitHub Actions)",
   "dependencies": {
+    "@aparajita/capacitor-biometric-auth": "^8.0.2",
     "@capacitor-community/text-to-speech": "^4.1.1",
     "@capacitor/android": "^6.2.0",
     "@capacitor/app": "^6.0.3",

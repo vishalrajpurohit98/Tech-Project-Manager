@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sc_today">Today\'s plan</string>
+    <string name="sc_today_long">Open today\'s study plan</string>
+    <string name="sc_quick">Quick cards</string>
+    <string name="sc_quick_long">5-minute Quick cards</string>
+    <string name="sc_resume">Continue reading</string>
+    <string name="sc_resume_long">Continue reading where you stopped</string>
+    <string name="widget_desc">Today\'s study plan with a Start button</string>
+</resources>

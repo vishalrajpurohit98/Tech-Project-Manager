@@ -630,6 +630,37 @@ html#mbs#mbs .snip-n{font-style:normal;font-weight:700;color:var(--accent)}
   html#mbs#mbs .nsbar .ns-ic{display:none}
 }
 html#mbs#mbs .modenav .badge{white-space:nowrap}
+/* notes text size */
+html#mbs#mbs .nz-btn{font-weight:800;letter-spacing:-.02em;min-width:40px}
+html#mbs#mbs .nz-pop{position:fixed;z-index:70;width:280px;max-width:calc(100vw - 16px);padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);display:grid;gap:10px}
+html#mbs#mbs .nz-row{display:flex;align-items:center;gap:10px}
+html#mbs#mbs .nz-row input[type=range]{flex:1;accent-color:var(--accent);height:28px}
+html#mbs#mbs .nz-row .muted{flex:1;font-size:13px}
+html#mbs#mbs .nz-val{font-size:14px;min-width:42px;text-align:right}
+html#mbs#mbs .nz-a{flex:none;border:0;background:transparent;color:var(--ink);font-weight:800;cursor:pointer;padding:4px;line-height:1}
+html#mbs#mbs .nz-a.sm{font-size:13px}html#mbs#mbs .nz-a.lg{font-size:21px}
+/* offline marker on the account button */
+html#mbs#mbs.is-offline #authBtn{position:relative}
+html#mbs#mbs.is-offline #authBtn::after{content:'';position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#F5A524;box-shadow:0 0 0 2px var(--surface)}
+/* native listen bar extras */
+html#mbs#mbs .ttsbar .tts-who{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+@media (max-width:760px){html#mbs#mbs .ttsbar .tts-who{display:none}html#mbs#mbs .ttsbar .tts-v{max-width:150px}}
+/* share into Study Hub */
+html#mbs#mbs .share-body{display:grid;gap:6px}
+html#mbs#mbs .share-body label{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:6px}
+html#mbs#mbs .share-ta{width:100%;min-height:160px;resize:vertical;font:inherit;font-size:14px;line-height:1.5;padding:10px 12px}
+html#mbs#mbs .share-info:empty{display:none}
+/* fingerprint lock */
+html#mbs#mbs.app-locked body{overflow:hidden}
+html#mbs#mbs .app-lock{position:fixed;inset:0;z-index:2147483000;background:var(--bg);display:grid;place-items:center;padding:24px}
+html#mbs#mbs .al-box{text-align:center;display:grid;gap:10px;justify-items:center;max-width:320px}
+html#mbs#mbs .al-logo{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:30px;font-weight:800;background:var(--accent);color:var(--accent-ink);margin-bottom:6px}
+html#mbs#mbs .al-box h2{margin:0;font-size:20px}
+html#mbs#mbs .al-box .btn{margin-top:8px;min-width:160px}
+html#mbs#mbs .ttsbar .tts-nv{display:inline-block;max-width:170px}
+html#mbs#mbs #appUpd{max-width:min(560px,calc(100vw - 20px));width:max-content;flex-wrap:wrap;row-gap:6px}
+html#mbs#mbs #appUpd span{flex:1 1 180px}
+@media (max-width:760px){html#mbs#mbs .ttsbar .tts-nv{max-width:118px}html#mbs#mbs #appUpd{left:10px;right:10px;transform:none;width:auto}}
 </style>
 </head>
 <body>
@@ -718,7 +749,7 @@ async function initFirebase(){
   const B='https://www.gstatic.com/firebasejs/13.2.0/';
   try{
     const[appM,A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
-    const app=appM.initializeApp(window.FIREBASE_CONFIG);Object.assign(FB,{A,F,auth:A.getAuth(app),fs:F.getFirestore(app),ready:true});
+    const app=appM.initializeApp(window.FIREBASE_CONFIG);Object.assign(FB,{A,F,auth:A.getAuth(app),fs:fbStore(F,app),ready:true});
     renderAuth();
     A.onAuthStateChanged(FB.auth,async u=>{FB.user=u;renderAuth();
       if(u){FB.syncing=true;renderAuth();try{await syncBase(fbBase(u.uid));FB.synced=new Date();}catch(e){toast('Cloud sync failed — check Firestore rules');}FB.syncing=false;renderAuth();}
@@ -727,7 +758,7 @@ async function initFirebase(){
 }
 const fbClean=v=>JSON.parse(JSON.stringify(v));
 function fbBase(uid){const{F,fs}=FB;return{collection(name){const path=['users',uid,name];
-  return{doc(id){const r=F.doc(fs,...path,id);return{set:v=>F.setDoc(r,fbClean(v)),get:async()=>{const s=await F.getDoc(r);return{exists:s.exists(),data:()=>s.data()};}};},
+  return{doc(id){const r=F.doc(fs,...path,id);return{set:v=>fbSet(F.setDoc(r,fbClean(v))),get:async()=>{const s=await F.getDoc(r);return{exists:s.exists(),data:()=>s.data()};}};},
     limit(){return{get:async()=>{const s=await F.getDocs(F.collection(fs,...path));return{docs:s.docs.map(d=>({id:d.id,data:()=>d.data()}))};}};}};}};}
 function renderAuth(){let btn=document.getElementById('authBtn');
   if(!window.FIREBASE_CONFIG){if(btn)btn.remove();return;}

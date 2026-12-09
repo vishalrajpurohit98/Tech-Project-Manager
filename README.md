@@ -147,6 +147,7 @@ topic. Turn it off to hide all of it; your data is kept.
 - **Quick cards**: Home or Progress → *Quick cards*. About 12 cards from the *Remember this* boxes of the
   chapters you have learned, for a 5-minute session; the ones you miss come back first. Swipe or use the
   arrow keys.
+- **Text size**: the *Aa* button on a chapter sets the notes text size (85–160%).
 - **Find in notes**: search in the sidebar, then click a chapter to jump to the first match with every
   match highlighted; or press `/` (or *🔍 Find*) inside a chapter. Enter / Shift+Enter move between matches.
 - The Timetable tab shows the **time left today** (for example *1h 20m*), and the Android app gives a
@@ -189,7 +190,22 @@ publishes `StudyHub.apk` on the repository's **Releases** page under the tag `ap
 - **Daily reminder**: Modules → Daily reminder. The app asks for notification permission and schedules
   the next 14 days ("Day 12 · 1 new chapter + 2 revisions · about 40 min"). Opening the app refreshes
   them. Tapping one opens the timetable.
-- **Listen** (read aloud) uses the phone's text-to-speech voice.
+- **Listen** reads the chapter aloud and **keeps going with the screen off**, with play/pause/skip on the
+  lock screen and in the notification. Pick a **natural voice** (Gemini voices such as Kore, Charon or
+  Sulafat) or the phone's voice in the player. The natural voice uses the Gemini API key you added in the
+  AI tutor settings. Audio is saved on the phone, so replaying a chapter costs nothing. If the key's limit
+  runs out, the phone's voice reads the rest.
+- **Home-screen widget**: long-press the home screen → Widgets → Study Hub. Shows today's plan (for example
+  *Day 12 · 1 new chapter + 2 revisions · about 40 min left*) with a **Start** button that opens the next item.
+- **Shortcuts**: long-press the app icon for *Today's plan*, *Quick cards* and *Continue reading*.
+- **Share to Study Hub**: in any app (Chrome, WhatsApp, email, Files) tap Share → Study Hub to add text, a
+  link or a PDF's text to a chapter's *My notes*.
+- **Fingerprint lock** (Modules → Fingerprint lock): asks for your fingerprint, face or phone PIN when the
+  app opens and after a minute away.
+- **Update available**: the app checks the Releases page and offers new builds. Modules → App updates →
+  *Check now* checks straight away.
+- **Offline**: progress, notes and scores are kept on the phone while offline and sync when you're back
+  online. A small dot on the account button shows you're offline.
 - The phone's back button closes dialogs, leaves focus mode, then goes back to Home.
 
 **Keep updates installable (recommended, once).** Without a signing key each build is signed with a

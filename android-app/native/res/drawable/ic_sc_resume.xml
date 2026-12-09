@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shortcut icon: open book with a bookmark. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#FFF4E0" android:pathData="M24,24m-24,0a24,24 0,1 1,48 0a24,24 0,1 1,-48 0" />
+    <path android:fillColor="#C98A12" android:pathData="M24,17c-2.2,-1.7 -5.4,-2.5 -9.2,-2.5c-0.9,0 -1.8,0.8 -1.8,1.7V31c0,1 0.8,1.7 1.8,1.7c3.4,0 6.2,0.6 8.1,2c0.7,0.4 1.5,0.4 2.2,0c1.9,-1.4 4.7,-2 8.1,-2c1,0 1.8,-0.7 1.8,-1.7V16.2c0,-0.9 -0.9,-1.7 -1.8,-1.7C29.4,14.5 26.2,15.3 24,17z" />
+    <path android:fillColor="#FFF4E0" android:pathData="M25.5,19.2c1.5,-0.9 3.6,-1.4 6,-1.5v12c-2.3,0.1 -4.3,0.5 -6,1.3z" />
+    <path android:fillColor="#FFF4E0" android:pathData="M27.5,14v8l2,-1.5l2,1.5v-8.6c-1.4,0.1 -2.8,0.3 -4,0.6z" />
+</vector>

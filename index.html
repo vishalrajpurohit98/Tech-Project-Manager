@@ -999,6 +999,37 @@ html#mbs#mbs .snip-n{font-style:normal;font-weight:700;color:var(--accent)}
   html#mbs#mbs .nsbar .ns-ic{display:none}
 }
 html#mbs#mbs .modenav .badge{white-space:nowrap}
+/* notes text size */
+html#mbs#mbs .nz-btn{font-weight:800;letter-spacing:-.02em;min-width:40px}
+html#mbs#mbs .nz-pop{position:fixed;z-index:70;width:280px;max-width:calc(100vw - 16px);padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);display:grid;gap:10px}
+html#mbs#mbs .nz-row{display:flex;align-items:center;gap:10px}
+html#mbs#mbs .nz-row input[type=range]{flex:1;accent-color:var(--accent);height:28px}
+html#mbs#mbs .nz-row .muted{flex:1;font-size:13px}
+html#mbs#mbs .nz-val{font-size:14px;min-width:42px;text-align:right}
+html#mbs#mbs .nz-a{flex:none;border:0;background:transparent;color:var(--ink);font-weight:800;cursor:pointer;padding:4px;line-height:1}
+html#mbs#mbs .nz-a.sm{font-size:13px}html#mbs#mbs .nz-a.lg{font-size:21px}
+/* offline marker on the account button */
+html#mbs#mbs.is-offline #authBtn{position:relative}
+html#mbs#mbs.is-offline #authBtn::after{content:'';position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#F5A524;box-shadow:0 0 0 2px var(--surface)}
+/* native listen bar extras */
+html#mbs#mbs .ttsbar .tts-who{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+@media (max-width:760px){html#mbs#mbs .ttsbar .tts-who{display:none}html#mbs#mbs .ttsbar .tts-v{max-width:150px}}
+/* share into Study Hub */
+html#mbs#mbs .share-body{display:grid;gap:6px}
+html#mbs#mbs .share-body label{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:6px}
+html#mbs#mbs .share-ta{width:100%;min-height:160px;resize:vertical;font:inherit;font-size:14px;line-height:1.5;padding:10px 12px}
+html#mbs#mbs .share-info:empty{display:none}
+/* fingerprint lock */
+html#mbs#mbs.app-locked body{overflow:hidden}
+html#mbs#mbs .app-lock{position:fixed;inset:0;z-index:2147483000;background:var(--bg);display:grid;place-items:center;padding:24px}
+html#mbs#mbs .al-box{text-align:center;display:grid;gap:10px;justify-items:center;max-width:320px}
+html#mbs#mbs .al-logo{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:30px;font-weight:800;background:var(--accent);color:var(--accent-ink);margin-bottom:6px}
+html#mbs#mbs .al-box h2{margin:0;font-size:20px}
+html#mbs#mbs .al-box .btn{margin-top:8px;min-width:160px}
+html#mbs#mbs .ttsbar .tts-nv{display:inline-block;max-width:170px}
+html#mbs#mbs #appUpd{max-width:min(560px,calc(100vw - 20px));width:max-content;flex-wrap:wrap;row-gap:6px}
+html#mbs#mbs #appUpd span{flex:1 1 180px}
+@media (max-width:760px){html#mbs#mbs .ttsbar .tts-nv{max-width:118px}html#mbs#mbs #appUpd{left:10px;right:10px;transform:none;width:auto}}
 </style>
 </head>
 <body>
@@ -1091,16 +1122,16 @@ async function initFirebase(){
   const B='https://www.gstatic.com/firebasejs/13.2.0/';
   try{
     const[appM,A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
-    const app=appM.initializeApp(window.FIREBASE_CONFIG);Object.assign(FB,{A,F,auth:A.getAuth(app),fs:F.getFirestore(app),ready:true});
+    const app=appM.initializeApp(window.FIREBASE_CONFIG);Object.assign(FB,{A,F,auth:A.getAuth(app),fs:fbStore(F,app),ready:true});
     renderAuth();
     A.onAuthStateChanged(FB.auth,async u=>{FB.user=u;renderAuth();
-      if(u){FB.syncing=true;renderAuth();try{await syncBase(fbBase(u.uid));FB.synced=new Date();}catch(e){tell('Cloud sync isn’t working yet','In Firebase, open Firestore Database → Rules, paste the rules from firestore-rules.txt and click Publish. Then reload this page.');}FB.syncing=false;renderAuth();}
+      if(u){FB.syncing=true;renderAuth();try{await syncBase(fbBase(u.uid));FB.synced=new Date();}catch(e){if(fbOffline(e))toast('Offline · your progress is saved on this device and will sync later');else tell('Cloud sync isn’t working yet','In Firebase, open Firestore Database → Rules, paste the rules from firestore-rules.txt and click Publish. Then reload this page.');}FB.syncing=false;renderAuth();}
       else{store.setsCol=store.attCol=store.notesCol=store.planCol=null;}});
   }catch(e){console.error(e);FB.error=true;renderAuth();}
 }
 const fbClean=v=>JSON.parse(JSON.stringify(v));
 function fbBase(uid){const{F,fs}=FB;return{collection(name){const path=['users',uid,name];
-  return{doc(id){const r=F.doc(fs,...path,id);return{set:v=>F.setDoc(r,fbClean(v)),get:async()=>{const s=await F.getDoc(r);return{exists:s.exists(),data:()=>s.data()};}};},
+  return{doc(id){const r=F.doc(fs,...path,id);return{set:v=>fbSet(F.setDoc(r,fbClean(v))),get:async()=>{const s=await F.getDoc(r);return{exists:s.exists(),data:()=>s.data()};}};},
     limit(){return{get:async()=>{const s=await F.getDocs(F.collection(fs,...path));return{docs:s.docs.map(d=>({id:d.id,data:()=>d.data()}))};}};}};}};}
 function renderAuth(){let btn=document.getElementById('authBtn');
   if(!window.FIREBASE_CONFIG){if(btn)btn.remove();return;}
@@ -1381,7 +1412,7 @@ async function reviewSet(t,s){const k=setKey(t.id,s.n);
   await modal({title:`Review Set ${s.n} · ${s.name}`,body:box,buttons:[{label:'Done',value:true,primary:true}]});render();}
 
 // views
-function render(){if(view!=='topic'){exitFocus(true);if(NSQ)nsClose();} if(typeof TP!=='undefined'&&TP&&(view!=='topic'||tab!=='notes'||current!==TP.id))stopListen(); if(view==='quiz'&&quiz) return quiz.done?renderResult():renderQuestion(); if(view==='starred') return renderStarred(); if(view==='interview') return renderInterviewHub(); if(view==='setview'&&SV) return renderSetView(); if(view==='progress') return renderProgress(); if(view==='revise'&&RV) return renderRevise(); if(view==='home') return renderHome(); if(view==='import') return renderImport(); if(view==='plan'&&PS.enabled) return renderPlan(); if(view==='plan')view='topic'; renderTopic(); afterTopic(); }
+function render(){closeTextSize();if(view!=='topic'){exitFocus(true);if(NSQ)nsClose();} if(typeof TP!=='undefined'&&TP&&(view!=='topic'||tab!=='notes'||current!==TP.id))stopListen(); if(view==='quiz'&&quiz) return quiz.done?renderResult():renderQuestion(); if(view==='starred') return renderStarred(); if(view==='interview') return renderInterviewHub(); if(view==='setview'&&SV) return renderSetView(); if(view==='progress') return renderProgress(); if(view==='revise'&&RV) return renderRevise(); if(view==='home') return renderHome(); if(view==='import') return renderImport(); if(view==='plan'&&PS.enabled) return renderPlan(); if(view==='plan')view='topic'; renderTopic(); afterTopic(); }
 function header(t){
   return [el('div',{class:'meta'},
       el('span',{class:'pill doc',style:`--c:var(${docVar(t.doc)})`},el('span',{class:'dot',style:`background:var(${docVar(t.doc)})`}),t.doc),
@@ -1416,11 +1447,11 @@ function renderTopic(){
       rec.html?el('button',{class:'btn sm ghost',onclick:async()=>{if(await ask('Reset to original notes?','Your edits, highlights, notes and added flows for this chapter will be removed. Your “My notes” box is kept.','Reset')){delete noteRec(t.id).html;persistNote(t.id,true);render();}}},'Reset to original'):null,
       rec.html?el('span',{class:'edited',text:'Edited'}):null,
       el('button',{class:'btn sm ai-btn',onclick:()=>openAI('',t.id)},'✦ Ask AI'),
-      el('button',{class:'btn sm book-btn',onclick:()=>openReader(t.id),title:'Read like a book (B)'},'📖 Book view'),el('button',{class:'btn sm',onclick:toggleFocus,title:'Hide menus while reading (F)'},'⛶ Focus'),el('button',{class:'btn sm',onclick:()=>openFind(''),title:'Find in this chapter (/)'},'🔍 Find'),
+      el('button',{class:'btn sm book-btn',onclick:()=>openReader(t.id),title:'Read like a book (B)'},'📖 Book view'),el('button',{class:'btn sm',onclick:toggleFocus,title:'Hide menus while reading (F)'},'⛶ Focus'),el('button',{class:'btn sm',onclick:()=>openFind(''),title:'Find in this chapter (/)'},'🔍 Find'),el('button',{class:'btn sm nz-btn',onclick:e=>openTextSize(e.currentTarget),title:'Text size','aria-label':'Text size'},'Aa'),
       el('button',{class:'btn sm',onclick:startListen,title:'Read the notes aloud'},'🔊 Listen'),
       el('button',{class:'btn sm',onclick:()=>openCards('topic'),title:'Flip-card revision'},'🃏 Flashcards'),
       el('button',{class:'btn sm',onclick:()=>openFlowEditor(t.id)},'＋ Flow'),
-      el('span',{class:'fsz',role:'group','aria-label':'Text size'},el('button',{class:'btn sm ghost',title:'Smaller text',onclick:()=>setFs(-0.1)},'A−'),el('button',{class:'btn sm ghost',title:'Larger text',onclick:()=>setFs(0.1)},'A+')),
+      
       el('span',{class:'note-hint',text:'Select any text to highlight, add a note or ask AI.'}),
       el('span',{class:'saved',id:'saveState'}));
     const ws=weakSets(t);
@@ -1933,7 +1964,7 @@ async function openModules(){const sw=el('input',{type:'checkbox',class:'switch'
     el('label',{class:'modrow'},el('div',null,el('strong',{text:'Study plan & timetable'}),el('div',{class:'hint',text:'Adds a Timetable tab with today’s new chapters and revisions, a calendar and progress tracking, and shows plan status on each chapter.'})),sw),
     el('div',{class:'modrow col'},el('label',{class:'modrow inner'},el('div',null,el('strong',{text:'Daily reminder'}),el('div',{class:'hint',text:canRemind?'A notification like “Day 12: 1 new chapter + 2 revisions · about 40 min”. Works best in the installed app.':'Available on your GitHub site (installed app). Not available inside Claude or the offline file.'})),rsw),
       el('div',{class:'rrow'},el('span',{class:'hint',text:'Remind me at'}),rtime,el('button',{class:'btn sm ghost',disabled:!canRemind,onclick:async()=>{const ok=await setReminder(true,rtime.value);if(ok){rsw.checked=true;const m=reminderText();try{if(isNative())nativeTestNotif(m);else if(SWREG)SWREG.showNotification(m.title,{body:m.body,icon:'icons/icon-192.png',tag:'sh-test'});}catch(e){}toast('Test notification sent');}}},'Send a test'))),
-    el('div',{class:'modrow'},el('div',null,el('strong',{text:'Install as an app'}),el('div',{class:'hint',text:STANDALONE?'Installed ✓ — you’re using the app.':IOS?'iPhone/iPad: Safari → Share → “Add to Home Screen”.':'Adds Study Hub to your home screen with its own icon and full-screen view.'})),
+    ...appRows(),isNative()?null:el('div',{class:'modrow'},el('div',null,el('strong',{text:'Install as an app'}),el('div',{class:'hint',text:STANDALONE?'Installed ✓ — you’re using the app.':IOS?'iPhone/iPad: Safari → Share → “Add to Home Screen”.':'Adds Study Hub to your home screen with its own icon and full-screen view.'})),
       STANDALONE?el('span',{class:'pill good',text:'Installed'}):el('button',{class:'btn sm primary',onclick:installApp},'Install')));
   if(!canRemind){rsw.disabled=true;rtime.disabled=true;}
   const v=await modal({title:'Modules & app',body,buttons:[{label:'Cancel',value:null},{label:'Save',value:'ok',primary:true}]});
@@ -2553,19 +2584,19 @@ function ttsChunks(body){const sel='.short p,.short h4,.sec-h h3,.sec>p,.sec li,
     if(n.classList.contains('dg-title'))text='Diagram: '+text;if(n.tagName==='TR')text=[...n.children].map(c=>c.textContent.trim()).join(', ');
     const parts=text.match(/[^.!?]+[.!?]*\s*/g)||[text];let buf='';parts.forEach(p=>{if((buf+p).length>220&&buf){out.push({el:n,text:buf.trim()});buf='';}buf+=p;});if(buf.trim())out.push({el:n,text:buf.trim()});});return out;}
 function pickVoice(){const vs=speechSynthesis.getVoices();return vs.find(v=>v.name===TTS.voice)||vs.find(v=>/en[-_]IN/i.test(v.lang))||vs.find(v=>/^en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;}
-function startListen(){if(!('speechSynthesis' in window)){tell('Not supported','Your browser doesn’t support reading aloud.');return;}const body=document.getElementById('notesBody');if(!body)return;
+function startListen(){if(useNativeListen())return nativeListen(0);if(!('speechSynthesis' in window)){tell('Not supported','Your browser doesn’t support reading aloud.');return;}const body=document.getElementById('notesBody');if(!body)return;
   const chunks=ttsChunks(body);if(!chunks.length)return;stopListen(true);TP={chunks,i:0,playing:true,id:current};drawPlayer();speakNext();}
 function speakNext(){if(!TP||!TP.playing)return;if(TP.i>=TP.chunks.length){stopListen();toast('Finished reading');return;}
   const c=TP.chunks[TP.i];document.querySelectorAll('.tts-cur').forEach(x=>x.classList.remove('tts-cur'));c.el.classList.add('tts-cur');c.el.scrollIntoView({block:'center',behavior:'smooth'});
   const u=new SpeechSynthesisUtterance(c.text);const v=pickVoice();if(v){u.voice=v;u.lang=v.lang;}else u.lang='en-IN';u.rate=TTS.rate;
   u.onend=()=>{if(TP&&TP.playing&&TP.cur===u){TP.err=0;TP.i++;speakNext();}};u.onerror=e=>{if(TP&&TP.cur===u&&e.error!=='interrupted'&&e.error!=='canceled'){TP.err=(TP.err||0)+1;if(TP.err>=3){stopListen();tell('Can’t read aloud','No voice is available on this device. On Android, install or enable “Speech Services by Google” in Settings → Text-to-speech.');return;}TP.i++;speakNext();}};
   TP.cur=u;speechSynthesis.speak(u);drawPlayer();}
-function pauseListen(){if(!TP)return;if(TP.playing){TP.playing=false;TP.cur=null;speechSynthesis.cancel();}else{TP.playing=true;speakNext();}drawPlayer();}
-function jumpListen(d){if(!TP)return;const curEl=TP.chunks[TP.i]&&TP.chunks[TP.i].el;const sec=n=>n&&n.closest('.sec,.short');let i=TP.i;
+function pauseListen(){if(!TP)return;if(TP.native)return nlPause();if(TP.playing){TP.playing=false;TP.cur=null;speechSynthesis.cancel();}else{TP.playing=true;speakNext();}drawPlayer();}
+function jumpListen(d){if(!TP)return;if(TP.native)return nlJump(d);const curEl=TP.chunks[TP.i]&&TP.chunks[TP.i].el;const sec=n=>n&&n.closest('.sec,.short');let i=TP.i;
   if(d>0){const s=sec(curEl);while(i<TP.chunks.length&&sec(TP.chunks[i].el)===s)i++;}else{const s=sec(curEl);while(i>0&&sec(TP.chunks[i-1].el)===s)i--;if(i>0){const p=sec(TP.chunks[i-1].el);i--;while(i>0&&sec(TP.chunks[i-1].el)===p)i--;}}
   TP.i=Math.max(0,Math.min(TP.chunks.length-1,i));TP.cur=null;speechSynthesis.cancel();TP.playing=true;speakNext();}
-function stopListen(silent){if(TP){TP.playing=false;TP.cur=null;}try{speechSynthesis.cancel();}catch(e){}TP=null;document.querySelectorAll('.tts-cur').forEach(x=>x.classList.remove('tts-cur'));const p=document.getElementById('ttsbar');if(p)p.remove();}
-function drawPlayer(full){let p=document.getElementById('ttsbar');if(p&&p.dataset.built&&!full){const pos=p.querySelector('.tts-pos');if(pos)pos.textContent=TP?`${Math.min(TP.i+1,TP.chunks.length)}/${TP.chunks.length}`:'';const pl=p.querySelector('.play');if(pl){pl.textContent=TP&&TP.playing?'⏸':'▶';pl.title=TP&&TP.playing?'Pause':'Play';}return;}
+function stopListen(silent){if(TP&&TP.native)nlStop();if(TP){TP.playing=false;TP.cur=null;}try{speechSynthesis.cancel();}catch(e){}TP=null;document.querySelectorAll('.tts-cur').forEach(x=>x.classList.remove('tts-cur'));const p=document.getElementById('ttsbar');if(p)p.remove();}
+function drawPlayer(full){if(TP&&TP.native)return nlDraw(full);let p=document.getElementById('ttsbar');if(p&&p.dataset.built&&!full){const pos=p.querySelector('.tts-pos');if(pos)pos.textContent=TP?`${Math.min(TP.i+1,TP.chunks.length)}/${TP.chunks.length}`:'';const pl=p.querySelector('.play');if(pl){pl.textContent=TP&&TP.playing?'⏸':'▶';pl.title=TP&&TP.playing?'Pause':'Play';}return;}
   if(!p){p=el('div',{class:'ttsbar',id:'ttsbar'});document.body.append(p);}p.dataset.built='1';
   const rates=[0.8,1,1.2,1.4];const sp=el('select',{class:'field',title:'Speed','aria-label':'Speed'},...rates.map(r=>el('option',{value:r},r+'×')));sp.value=TTS.rate;sp.onchange=()=>{TTS.rate=+sp.value;lsSet('sh-tts',TTS);if(TP&&TP.playing){TP.cur=null;speechSynthesis.cancel();speakNext();}};
   const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));const vsel=el('select',{class:'field tts-v',title:'Voice','aria-label':'Voice'},el('option',{value:''},'Default voice'),...vs.map(v=>el('option',{value:v.name},`${v.name} (${v.lang})`)));vsel.value=TTS.voice;vsel.onchange=()=>{TTS.voice=vsel.value;lsSet('sh-tts',TTS);if(TP&&TP.playing){TP.cur=null;speechSynthesis.cancel();speakNext();}};
@@ -2588,7 +2619,7 @@ const REM=Object.assign({on:false,time:'20:00'},lsGet('sh-remind',{}));
 function reminderPayload(){const days={};if(typeof PS!=='undefined'&&PS.enabled){for(let k=-1;k<15;k++){const d=new Date();d.setDate(d.getDate()+k);const ds=pYmd(d);const off=pDiff(ds,PS.start);if(off<0)continue;const its=itemsOn(off);
     const pend=its.filter(i=>!isDone(i));days[ds]={day:off+1,n:pend.filter(i=>i.type==='new').length,r:pend.filter(i=>i.type==='rev').length,t:pend.some(i=>i.type==='test')};}}
   return{on:REM.on,time:REM.time,plan:!!(typeof PS!=='undefined'&&PS.enabled),days};}
-async function writeReminderData(){if(isNative()){scheduleNative();return;}if(!CAN_SW||!('caches' in window))return;try{const c=await caches.open('sh-reminder');const old=await c.match('./__reminder.json');let last='';if(old){try{last=(await old.json()).last||'';}catch(e){}}
+async function writeReminderData(){try{pushWidget();}catch(e){}if(isNative()){scheduleNative();return;}if(!CAN_SW||!('caches' in window))return;try{const c=await caches.open('sh-reminder');const old=await c.match('./__reminder.json');let last='';if(old){try{last=(await old.json()).last||'';}catch(e){}}
   const p=reminderPayload();p.last=last;await c.put('./__reminder.json',new Response(JSON.stringify(p),{headers:{'Content-Type':'application/json'}}));}catch(e){}}
 function reminderText(){const p=reminderPayload();const d=p.days[pYmd(new Date())];if(p.plan&&d){if(!d.n&&!d.r&&!d.t)return{title:'Study Hub',body:`Day ${d.day}: all done for today ✓ — a quick flashcard round?`};
     return{title:`Study Hub · Day ${d.day}`,body:[d.n?`${d.n} new chapter${d.n>1?'s':''}`:'',d.r?`${d.r} revision${d.r>1?'s':''}`:'',d.t?'a test':''].filter(Boolean).join(' + ')+' today'};}
@@ -3020,6 +3051,192 @@ function nsAfter(){if(!NSQ)return;if(NSQ.id!==current||tab!=='notes'){nsClose();
 function matchCount(t,q){if(!q||q.length<2)return 0;let txt=topicText(t);try{(DIAG[t.id]||[]).forEach(d=>{txt+=' \n '+(d.title||'')+' \n '+(d.caption||'');});}catch(e){}return (txt.match(nsRe(q))||[]).length;}
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable||e.altKey)return;
   if((e.key==='/'||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'))&&view==='topic'&&!document.querySelector('.modal-bg')&&!(FC&&document.getElementById('fc')?.classList.contains('open'))){e.preventDefault();openFind(NSQ&&NSQ.q||'');}});
+
+// ================= Android extras =================
+function SN(){return CP('StudyNative');}
+
+// ---------- Firebase: keep changes on the device while offline, sync when back online
+function fbStore(F,app){try{if(F.initializeFirestore&&F.persistentLocalCache){const opt=F.persistentMultipleTabManager?{tabManager:F.persistentMultipleTabManager()}:{};return F.initializeFirestore(app,{localCache:F.persistentLocalCache(opt)});}}catch(e){console.warn('Offline cache unavailable',e);}return F.getFirestore(app);}
+function fbSet(p){return Promise.race([p,new Promise(r=>setTimeout(r,3500))]);}
+function fbOffline(e){return !navigator.onLine||/unavailable|offline|network|deadline/i.test(String((e&&(e.code||e.message))||''));}
+function netMark(){document.documentElement.classList.toggle('is-offline',!navigator.onLine);const b=document.getElementById('authBtn');
+  if(b&&FB.user)b.title=navigator.onLine?'Signed in · progress syncs to your account':'Offline · changes are saved on this device and sync when you’re back online';}
+addEventListener('offline',()=>{netMark();if(FB.user)toast('Offline · your progress is saved on this device');});
+addEventListener('online',async()=>{netMark();if(!FB.user||FB.syncing)return;FB.syncing=true;renderAuth();
+  try{await syncBase(fbBase(FB.user.uid));FB.synced=new Date();toast('Back online · progress synced');}catch(e){}FB.syncing=false;renderAuth();netMark();});
+
+// ---------- "Update available" (Android app installed from GitHub)
+const GH_REPO='vishalrajpurohit98/Tech-Project-Manager';
+async function appBuild(){const A=CP('App');if(!A||!A.getInfo)return 0;try{const i=await A.getInfo();return parseInt(i.build,10)||0;}catch(e){return 0;}}
+async function checkUpdate(manual){if(!isNative())return;const now=Date.now();if(!manual&&now-(+lsGet('sh-upd-check',0)||0)<6*36e5)return;lsSet('sh-upd-check',now);
+  try{const mine=await appBuild();const r=await fetch(`https://api.github.com/repos/${GH_REPO}/releases/tags/apk-latest`,{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw new Error('http');
+    const j=await r.json();const m=/build\s+(\d+)/i.exec(j.name||'');const latest=m?+m[1]:0;const a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name||''));
+    if(latest&&mine&&latest>mine&&a){if(!manual&&+lsGet('sh-upd-skip',0)===latest)return;showUpdate(latest,mine,a.browser_download_url);}
+    else if(manual)tell('You’re up to date',`You have build ${mine||'?'}, the latest version.`);}
+  catch(e){if(manual)tell('Couldn’t check for updates','Check your internet connection and try again.');}}
+function showUpdate(latest,mine,url){const old=document.getElementById('appUpd');if(old)old.remove();
+  const bar=el('div',{class:'upd-bar',id:'appUpd',role:'status'},el('span',{text:`Update available: build ${latest} (you have ${mine}).`}),
+    el('button',{class:'btn sm primary',onclick:()=>{openExternal(url);bar.remove();tell('Downloading the update','When the download finishes, open StudyHub.apk and tap Update. Your progress stays on the phone.');}},'Download'),
+    el('button',{class:'btn sm ghost',onclick:()=>{lsSet('sh-upd-skip',latest);bar.remove();}},'Later'));document.body.append(bar);}
+function openExternal(url){const S=SN();if(S&&S.openUrl)S.openUrl({url}).catch(()=>window.open(url,'_blank'));else window.open(url,'_blank');}
+
+// ---------- studyhub:// links: app shortcuts, widget, notifications
+var LAST_ROUTE={u:'',t:0};
+function routeUrl(u){const m=/^studyhub:\/\/([^/?#]*)\/?([^?#]*)/i.exec(u||'');if(!m)return;const now=Date.now();if(LAST_ROUTE.u===u&&now-LAST_ROUTE.t<2500)return;LAST_ROUTE={u,t:now};
+  if(LOCK.locked){LOCK.after=()=>routeUrl(u);return;}
+  const a=m[1].toLowerCase(),b=decodeURIComponent(m[2]||'');
+  try{if(a==='today'||a==='plan')goPlan();else if(a==='quick')startQuick();else if(a==='resume')resumeLast();else if(a==='start')startNext();
+    else if(a==='chapter'&&b){if(TOPICS.some(t=>t.id===b)&&current!==b)go(b,'notes');}else if(a==='progress')goProgress();}catch(e){console.warn('route',e);}}
+function resumeLast(){const ids=Object.entries(READPOS).filter(([id,v])=>TOPICS.some(t=>t.id===id)&&v&&v.p<0.97).sort((x,y)=>(y[1].ts||0)-(x[1].ts||0));
+  if(!ids.length){toast('Nothing to continue yet · here’s today’s plan');goPlan();return;}const[id,s]=ids[0];go(id,'notes');
+  setTimeout(()=>{const g=notesGeom();if(g)window.scrollTo({top:Math.max(0,g.top+g.h*s.p-90)});const c=document.getElementById('resumeChip');if(c)c.remove();},450);}
+function nextPlanItem(){if(typeof PS==='undefined'||!PS.enabled)return null;const t=todayOff();return PITEMS.filter(it=>effOff(it)<=t&&!isDone(it)).sort((x,y)=>effOff(x)-effOff(y)||'nrt'.indexOf(x.type[0])-'nrt'.indexOf(y.type[0]))[0]||null;}
+function startNext(){if(typeof PS==='undefined'||!PS.enabled){goPlan();return;}const it=nextPlanItem();if(!it){toast('All done for today ✓ · here are some quick cards');startQuick();return;}
+  if(it.type==='new')go(it.topic,'notes');else if(it.type==='rev')startRevision(it);else{const sc=scopeForTest(it);startMixed({ids:sc.ids,title:sc.title,item:it,back:goPlan,backLabel:'Back to timetable'});}}
+
+// ---------- Home-screen widget feed
+function itemLabel(it){return it.type==='new'?'Learn · '+topicTitle(it.topic):it.type==='rev'?'Revise · '+topicTitle(it.topic):(it.text||'Test');}
+function widgetDays(){const out=[];if(typeof PS==='undefined'||!PS.enabled)return out;const t0=todayOff();
+  for(let k=0;k<15;k++){const off=t0+k;if(off<0)continue;const d=new Date();d.setDate(d.getDate()+k);
+    const its=k===0?PITEMS.filter(it=>effOff(it)<=off&&(effOff(it)===off||!isDone(it))):itemsOn(off);const pend=its.filter(i=>!isDone(i));
+    const n=pend.filter(i=>i.type==='new').length,r=pend.filter(i=>i.type==='rev').length,tt=pend.some(i=>i.type==='test');
+    const line=[n?`${n} new chapter${n>1?'s':''}`:'',r?`${r} revision${r>1?'s':''}`:'',tt?'a test':''].filter(Boolean).join(' + ');
+    const nx=pend.slice().sort((a,b)=>effOff(a)-effOff(b))[0];
+    out.push({date:pYmd(d),day:off+1,line,mins:pend.reduce((s,i)=>s+itemMins(i),0),done:its.length>0&&!pend.length,free:!its.length,over:k===0?pend.filter(i=>effOff(i)<off).length:0,next:nx?itemLabel(nx):''});}
+  return out;}
+var WGT_T=null;
+function pushWidget(){const S=SN();if(!S||!S.setWidget)return;clearTimeout(WGT_T);WGT_T=setTimeout(()=>{try{S.setWidget({json:JSON.stringify({plan:!!(typeof PS!=='undefined'&&PS.enabled),days:widgetDays(),updated:Date.now()})}).catch(()=>{});}catch(e){}},250);}
+
+// ---------- Notes text size
+var NZ=Math.max(.85,Math.min(1.6,+lsGet('sh-fs',1)||1));
+function applyZoom(){const b=document.getElementById('notesBody');if(b)b.style.zoom=String(NZ);}
+function closeTextSize(){const p=document.getElementById('nzPop');if(p)p.remove();}
+function openTextSize(btn){if(document.getElementById('nzPop')){closeTextSize();return;}NZ=Math.max(.85,Math.min(1.6,+lsGet('sh-fs',1)||1));
+  const pct=()=>Math.round(NZ*100);const val=el('b',{class:'nz-val',text:pct()+'%'});
+  const r=el('input',{type:'range',min:'85',max:'160',step:'5','aria-label':'Notes text size'});r.value=pct();
+  const set=v=>{NZ=Math.max(.85,Math.min(1.6,Math.round(v)/100));lsSet('sh-fs',NZ);applyZoom();val.textContent=pct()+'%';r.value=pct();readBar();};
+  r.addEventListener('input',()=>set(+r.value));
+  const pop=el('div',{id:'nzPop',class:'nz-pop',role:'dialog','aria-label':'Text size'},
+    el('div',{class:'nz-row'},el('button',{class:'nz-a sm',title:'Smaller','aria-label':'Smaller',onclick:()=>set(pct()-5)},'A'),r,el('button',{class:'nz-a lg',title:'Larger','aria-label':'Larger',onclick:()=>set(pct()+5)},'A')),
+    el('div',{class:'nz-row'},el('span',{class:'muted',text:'Notes text size'}),val,el('button',{class:'btn sm ghost',onclick:()=>set(100)},'Reset')));
+  document.body.append(pop);const b=btn.getBoundingClientRect();const below=b.bottom+8+pop.offsetHeight<=innerHeight-8;pop.style.top=Math.round(below?b.bottom+8:Math.max(8,b.top-8-pop.offsetHeight))+'px';pop.style.left=Math.round(Math.max(8,Math.min(innerWidth-pop.offsetWidth-8,b.right-pop.offsetWidth)))+'px';
+  setTimeout(()=>{const off=e=>{if(!document.getElementById('nzPop')){document.removeEventListener('pointerdown',off,true);return;}if(!pop.contains(e.target)&&!btn.contains(e.target)){closeTextSize();document.removeEventListener('pointerdown',off,true);}};document.addEventListener('pointerdown',off,true);},0);}
+
+// ---------- Listen in the Android app: natural voice, keeps playing with the screen off
+var LV=Object.assign({mode:'natural',voice:'Kore',speed:1},lsGet('sh-listen',{}));
+const NVOICES=[['Kore','firm, clear'],['Charon','informative'],['Sulafat','warm'],['Achird','friendly'],['Puck','upbeat'],['Aoede','breezy'],['Iapetus','clear'],['Sadaltager','knowledgeable'],['Gacrux','mature'],['Vindemiatrix','gentle']];
+function useNativeListen(){const S=SN();return !!(isNative()&&S&&S.listenStart);}
+function listenSegments(chunks){const segs=[];let cur=null;
+  chunks.forEach((c,i)=>{const cap=segs.length===0?320:1100;if(cur&&cur.text.length+c.text.length+1>cap){segs.push(cur);cur=null;}if(!cur)cur={text:'',start:i,end:i};cur.text+=(cur.text?' ':'')+c.text;cur.end=i;});
+  if(cur)segs.push(cur);return segs;}
+async function ttsModels(){const tag=(AI.key||'').slice(-6);const c=lsGet('sh-tts-models',null);if(c&&c.key===tag&&Date.now()-c.ts<7*864e5&&c.list&&c.list.length)return c.list;
+  let list=[];try{const r=await fetch(`${GEM}/models?pageSize=1000`,{headers:{'x-goog-api-key':AI.key}});if(r.ok){const j=await r.json();
+    list=(j.models||[]).filter(m=>/tts/i.test(m.name||'')&&(!m.supportedGenerationMethods||m.supportedGenerationMethods.includes('generateContent'))).map(m=>m.name.replace(/^models\//,''));}}catch(e){}
+  const score=id=>gemVersion(id)*10-(/pro/.test(id)?40:0)-(/lite/.test(id)?2:0)-(/preview|exp/.test(id)?1:0);list.sort((a,b)=>score(b)-score(a));
+  ['gemini-3.8-flash-tts','gemini-3.1-flash-tts-preview','gemini-2.5-flash-preview-tts','gemini-3.8-flash-lite-tts'].forEach(m=>{if(!list.includes(m))list.push(m);});
+  lsSet('sh-tts-models',{ts:Date.now(),key:tag,list});return list;}
+async function nativeListen(startAt){const S=SN();const body=document.getElementById('notesBody');if(!body)return;const chunks=ttsChunks(body);if(!chunks.length)return;
+  stopListen(true);const segs=listenSegments(chunks);const t=TOPICS.find(x=>x.id===current);let mode=LV.mode;
+  if(mode==='natural'&&!AI.key){mode='phone';if(!lsGet('sh-listen-keytip',false)){lsSet('sh-listen-keytip',true);
+    tell('The natural voice needs a Gemini key','Reading with the phone’s voice for now. To hear the natural voice, add your free Gemini API key in the AI tutor (✨) settings, then press Listen again.');}}
+  TP={native:true,chunks,segs,i:Math.max(0,Math.min(segs.length-1,startAt||0)),playing:true,id:current,state:'preparing',src:mode};drawPlayer(true);hlSeg();
+  const models=mode==='natural'?await ttsModels():[];if(!TP||!TP.native)return;
+  try{await S.listenStart({title:t?t.title.replace(/^FINALE:\s*/,''):'Study Hub',chapterId:current,segments:segs.map(s=>s.text),index:TP.i,mode,key:mode==='natural'?AI.key:'',models,voice:LV.voice,speed:LV.speed});}
+  catch(e){TP=null;const p=document.getElementById('ttsbar');if(p)p.remove();tell('Can’t read aloud',(e&&e.message)||'Something went wrong starting the reader.');}}
+var LSN=false;
+function listenEvents(){const S=SN();if(LSN||!S||!S.addListener)return;LSN=true;
+  S.addListener('listen',s=>{if(!s)return;if(s.message)toast(s.message);if(!TP||!TP.native)return;
+    if(s.state==='stopped'){TP.nativeDone=true;stopListen(true);return;}
+    if(s.state==='ended'){TP.nativeDone=true;stopListen(true);toast('Finished reading');return;}
+    if(typeof s.index==='number')TP.i=s.index;TP.state=s.state;TP.playing=s.state==='playing'||s.state==='preparing';if(s.source)TP.src=s.source;hlSeg();drawPlayer();});}
+function hlSeg(){if(!TP||!TP.native)return;document.querySelectorAll('.tts-cur').forEach(x=>x.classList.remove('tts-cur'));const s=TP.segs[TP.i];if(!s||TP.id!==current||view!=='topic')return;
+  const c=TP.chunks[s.start];if(c&&c.el&&document.contains(c.el)){c.el.classList.add('tts-cur');if(document.visibilityState==='visible')c.el.scrollIntoView({block:'center',behavior:'smooth'});}}
+function nlPause(){const S=SN();if(!TP)return;if(TP.playing){TP.playing=false;TP.state='paused';S.listenPause().catch(()=>{});}else{TP.playing=true;TP.state='preparing';S.listenResume().catch(()=>{});}drawPlayer();}
+function nlJump(d){const S=SN();if(!TP)return;TP.i=Math.max(0,Math.min(TP.segs.length-1,TP.i+d));TP.playing=true;TP.state='preparing';S.listenJump({index:TP.i}).catch(()=>{});hlSeg();drawPlayer();}
+function nlStop(){const S=SN();if(!TP||TP.nativeDone)return;TP.nativeDone=true;try{S&&S.listenStop&&S.listenStop().catch(()=>{});}catch(e){}}
+function nlDraw(full){let p=document.getElementById('ttsbar');if(!TP){if(p)p.remove();return;}
+  const status=TP.state==='preparing'?'Preparing…':`${Math.min(TP.i+1,TP.segs.length)}/${TP.segs.length}`;const who=TP.src==='natural'?`Natural · ${LV.voice}`:'Phone voice';
+  if(p&&p.dataset.native&&!full){p.querySelector('.tts-pos').textContent=status;p.querySelector('.tts-who').textContent=who;const pl=p.querySelector('.play');pl.textContent=TP.playing?'⏸':'▶';pl.title=TP.playing?'Pause':'Play';return;}
+  if(!p){p=el('div',{class:'ttsbar',id:'ttsbar'});document.body.append(p);}p.dataset.built='1';p.dataset.native='1';
+  const sp=el('select',{class:'field',title:'Speed','aria-label':'Speed'},...[0.8,1,1.2,1.4,1.6].map(r=>el('option',{value:r},r+'×')));sp.value=LV.speed;
+  sp.onchange=()=>{LV.speed=+sp.value;lsSet('sh-listen',LV);const S=SN();S&&S.listenSpeed&&S.listenSpeed({speed:LV.speed}).catch(()=>{});};
+  const vs=el('select',{class:'field tts-nv',title:'Voice','aria-label':'Voice'},el('optgroup',{label:'Natural voices (Gemini)'},...NVOICES.map(([n,d])=>el('option',{value:'natural:'+n},`${n} · ${d}`))),el('option',{value:'phone'},'Phone voice'));
+  vs.value=LV.mode==='phone'?'phone':'natural:'+LV.voice;vs.onchange=()=>{const v=vs.value;if(v==='phone')LV.mode='phone';else{LV.mode='natural';LV.voice=v.slice(8);}lsSet('sh-listen',LV);nativeListen(TP?TP.i:0);};
+  p.replaceChildren(el('span',{class:'tts-ic',text:'🔊'}),el('span',{class:'tts-pos',text:status}),
+    el('button',{class:'rd-btn',title:'Previous part','aria-label':'Previous part',onclick:()=>nlJump(-1)},'⏮'),
+    el('button',{class:'rd-btn play',title:TP.playing?'Pause':'Play',onclick:pauseListen},TP.playing?'⏸':'▶'),
+    el('button',{class:'rd-btn',title:'Next part','aria-label':'Next part',onclick:()=>nlJump(1)},'⏭'),sp,vs,el('span',{class:'tts-who muted',text:who}),
+    el('button',{class:'rd-btn',title:'Stop','aria-label':'Stop',onclick:()=>stopListen()},'✕'));}
+
+// ---------- Share to Study Hub (text, links and PDFs from other apps)
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',PDFW='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.append(s);});}
+async function pdfText(b64){if(!window.pdfjsLib)await loadScript(PDFJS);window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFW;
+  const bin=atob(b64);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  const doc=await window.pdfjsLib.getDocument({data:bytes}).promise;const out=[];let len=0,cut=false;
+  for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i);const tc=await pg.getTextContent();
+    const s=tc.items.map(x=>(x.str||'')+(x.hasEOL?'\n':' ')).join('').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').replace(/[ \t]{2,}/g,' ').trim();
+    if(s){out.push(s);len+=s.length;}if(len>40000){cut=i<doc.numPages;break;}}
+  return{text:out.join('\n\n'),pages:doc.numPages,cut};}
+function b64Text(b64){const bin=atob(b64);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new TextDecoder().decode(bytes);}
+function chapterSelect(def){const sel=el('select',{class:'field','aria-label':'Chapter'});const docs=[...new Set(TOPICS.map(t=>t.doc||'Chapters'))];
+  docs.forEach(d=>{const g=el('optgroup',{label:d});TOPICS.filter(t=>(t.doc||'Chapters')===d).forEach(t=>g.append(el('option',{value:t.id},t.title.replace(/^FINALE:\s*/,''))));sel.append(g);});
+  sel.value=TOPICS.some(t=>t.id===def)?def:TOPICS[0].id;return sel;}
+async function takeShare(){const S=SN();if(!S||!S.takeShare)return;try{const d=await S.takeShare();if(d&&(d.text||d.file))handleShare(d);}catch(e){}}
+async function handleShare(d){if(LOCK.locked){LOCK.after=()=>handleShare(d);return;}
+  const parts=[];if(d.subject&&!(d.text||'').includes(d.subject))parts.push(d.subject);if(d.text)parts.push(d.text);
+  const ta=el('textarea',{class:'field share-ta',rows:'9','aria-label':'Text to add'});ta.value=parts.join('\n').trim();
+  const info=el('p',{class:'hint share-info'});let src='';const f=d.file;
+  if(f){src=f.name||'';
+    if(f.error==='too-large')info.textContent=`“${f.name}” is too large to add (over 25 MB).`;
+    else if(f.error)info.textContent=`Couldn’t open “${f.name||'the file'}”.`;
+    else if(/pdf/i.test(f.mime||'')||/\.pdf$/i.test(f.name||'')){info.textContent=`Reading “${f.name||'PDF'}”…`;
+      pdfText(f.data).then(r=>{ta.value=(ta.value?ta.value+'\n\n':'')+r.text;info.textContent=r.text?`${f.name||'PDF'} · ${r.pages} page${r.pages>1?'s':''}${r.cut?' · first part only (long PDF)':''}. You can edit the text below.`:`No text found in “${f.name}”. It may be a scanned image.`;})
+        .catch(()=>{info.textContent='Couldn’t read text from this PDF.';});}
+    else if(/^text\//i.test(f.mime||'')){try{ta.value=(ta.value?ta.value+'\n\n':'')+b64Text(f.data);}catch(e){}}
+    else info.textContent=`“${f.name||'This file'}” can’t be added. Study Hub takes text, links and PDFs.`;}
+  const sel=chapterSelect(lsGet('sh-share-last','')||current||'');
+  const v=await modal({title:'Add to Study Hub',body:el('div',{class:'share-body'},el('label',{text:'Chapter'}),sel,info,el('label',{text:'Text for My notes'}),ta),buttons:[{label:'Cancel',value:null},{label:'Add to My notes',value:'add',primary:true}]});
+  if(v!=='add')return;const text=ta.value.trim();if(!text){toast('Nothing to add');return;}const id=sel.value;lsSet('sh-share-last',id);
+  const rec=noteRec(id);const stamp=new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+  rec.mine=((rec.mine||'')+`\n\n— Shared ${stamp}${src?' · '+src:''}\n${text}`).trim();persistNote(id,true);
+  go(id,'notes');setTimeout(()=>{const m=document.querySelector('.mine');if(m){const t=m.querySelector('textarea');if(t)t.value=rec.mine;m.scrollIntoView({block:'center',behavior:'smooth'});}},500);toast('Added to My notes');}
+
+// ---------- Fingerprint lock
+var LOCK={on:!!lsGet('sh-lock',false),locked:false,bg:0,busy:false,after:null};
+function BIO(){return CP('BiometricAuthNative');}
+async function bioState(){const B=BIO();if(!B)return{ok:false,why:'Fingerprint lock needs the latest Android app.'};
+  try{const r=await B.checkBiometry();if(r&&(r.isAvailable||r.deviceIsSecure))return{ok:true,r};return{ok:false,why:'Set up a fingerprint, face unlock or screen lock on your phone first.'};}catch(e){return{ok:false,why:'Fingerprint isn’t available on this phone.'};}}
+async function bioAuth(reason){const B=BIO();if(!B)return true;LOCK.busy=true;
+  try{await B.internalAuthenticate({reason,androidTitle:reason,androidSubtitle:'Use your fingerprint, face or phone PIN',allowDeviceCredential:true,androidConfirmationRequired:false,cancelTitle:'Cancel'});return true;}
+  catch(e){return false;}finally{setTimeout(()=>{LOCK.busy=false;},800);}}
+function lockScreen(){LOCK.locked=true;if(document.getElementById('appLock'))return;document.documentElement.classList.add('app-locked');
+  document.body.append(el('div',{id:'appLock',class:'app-lock',role:'dialog','aria-label':'Study Hub is locked'},el('div',{class:'al-box'},el('div',{class:'al-logo',text:'S'}),el('h2',{text:'Study Hub is locked'}),
+    el('p',{class:'muted',text:'Use your fingerprint, face or phone PIN to open.'}),el('button',{class:'btn primary',onclick:()=>unlock()},'Unlock'))));}
+async function unlock(){if(LOCK.busy)return;if(await bioAuth('Unlock Study Hub'))unlocked();}
+function unlocked(){LOCK.locked=false;LOCK.bg=0;const o=document.getElementById('appLock');if(o)o.remove();document.documentElement.classList.remove('app-locked');const f=LOCK.after;LOCK.after=null;if(f)setTimeout(f,50);}
+async function setLock(on,sw){if(on){const st=await bioState();if(!st.ok){if(sw)sw.checked=false;tell('Can’t turn on the lock',st.why);return;}
+    if(!(await bioAuth('Turn on fingerprint lock'))){if(sw)sw.checked=false;return;}}
+  LOCK.on=on;lsSet('sh-lock',on);toast(on?'Fingerprint lock on':'Fingerprint lock off');}
+
+// ---------- Android rows in Modules
+function appRows(){if(!isNative())return[];
+  const lsw=el('input',{type:'checkbox',class:'switch','aria-label':'Fingerprint lock'});lsw.checked=LOCK.on;lsw.onchange=()=>setLock(lsw.checked,lsw);
+  const ver=el('span',{text:'Checking…'});appBuild().then(b=>{ver.textContent=b?`You have build ${b}.`:'';});
+  return[el('div',{class:'modrow'},el('div',null,el('strong',{text:'Fingerprint lock'}),el('div',{class:'hint',text:'Ask for your fingerprint, face or phone PIN when opening Study Hub, and after a minute away.'})),lsw),
+    el('div',{class:'modrow'},el('div',null,el('strong',{text:'App updates'}),el('div',{class:'hint'},ver,' The app checks for a new build when you open it.')),el('button',{class:'btn sm ghost',onclick:()=>checkUpdate(true)},'Check now')),
+    el('div',{class:'modrow'},el('div',null,el('strong',{text:'Home-screen widget'}),el('div',{class:'hint',text:'Long-press your home screen → Widgets → Study Hub to see today’s plan with a Start button.'})))];}
+
+// ---------- Start-up in the Android app
+function androidInit(){netMark();if(!isNative())return;
+  if(LOCK.on&&BIO()){lockScreen();setTimeout(unlock,350);}
+  const A=CP('App');
+  if(A&&A.addListener){try{A.addListener('appUrlOpen',e=>setTimeout(()=>routeUrl(e&&e.url),60));}catch(e){}
+    try{A.addListener('appStateChange',s=>{if(!s)return;if(!s.isActive){if(!LOCK.busy)LOCK.bg=Date.now();return;}
+      if(LOCK.on&&LOCK.bg&&!LOCK.busy&&Date.now()-LOCK.bg>60e3){lockScreen();unlock();}LOCK.bg=0;pushWidget();checkUpdate();});}catch(e){}}
+  const S=SN();if(S&&S.addListener){listenEvents();try{S.addListener('share',()=>takeShare());}catch(e){}}
+  pushWidget();setTimeout(()=>{takeShare();checkUpdate();},1500);}
+androidInit();
 applyCustom();{const h=location.hash.slice(1);if(h&&TOPICS.some(t=>t.id===h))current=h;}
 if(location.hash==='#import')view='import';
 else if(location.hash==='#starred')view='starred';

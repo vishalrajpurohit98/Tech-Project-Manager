@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the app icon: these appear as shortcuts. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="today"
+        android:enabled="true"
+        android:icon="@drawable/ic_sc_today"
+        android:shortcutShortLabel="@string/sc_today"
+        android:shortcutLongLabel="@string/sc_today_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="studyhub://today"
+            android:targetPackage="com.vishalrajpurohit.studyhub"
+            android:targetClass="com.vishalrajpurohit.studyhub.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="quick"
+        android:enabled="true"
+        android:icon="@drawable/ic_sc_cards"
+        android:shortcutShortLabel="@string/sc_quick"
+        android:shortcutLongLabel="@string/sc_quick_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="studyhub://quick"
+            android:targetPackage="com.vishalrajpurohit.studyhub"
+            android:targetClass="com.vishalrajpurohit.studyhub.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="resume"
+        android:enabled="true"
+        android:icon="@drawable/ic_sc_resume"
+        android:shortcutShortLabel="@string/sc_resume"
+        android:shortcutLongLabel="@string/sc_resume_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="studyhub://resume"
+            android:targetPackage="com.vishalrajpurohit.studyhub"
+            android:targetClass="com.vishalrajpurohit.studyhub.MainActivity" />
+    </shortcut>
+</shortcuts>
