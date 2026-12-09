@@ -661,6 +661,21 @@ html#mbs#mbs .ttsbar .tts-nv{display:inline-block;max-width:170px}
 html#mbs#mbs #appUpd{max-width:min(560px,calc(100vw - 20px));width:max-content;flex-wrap:wrap;row-gap:6px}
 html#mbs#mbs #appUpd span{flex:1 1 180px}
 @media (max-width:760px){html#mbs#mbs .ttsbar .tts-nv{max-width:118px}html#mbs#mbs #appUpd{left:10px;right:10px;transform:none;width:auto}}
+/* chapter search bar */
+html#mbs#mbs .csearch{display:flex;align-items:center;gap:6px;margin:10px 0 14px;padding:6px 8px 6px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;position:sticky;top:66px;z-index:30;transition:box-shadow .15s}
+html#mbs#mbs .csearch.active{box-shadow:var(--shadow);border-color:var(--accent)}
+html#mbs#mbs .csearch .cs-ic{font-size:14px;opacity:.7}
+html#mbs#mbs .csearch .cs-in{flex:1;min-width:0;margin:0;border:0;background:transparent;height:34px;padding:0 4px;font-size:15px;box-shadow:none;outline:none}
+html#mbs#mbs .csearch .cs-in::-webkit-search-cancel-button{display:none}
+html#mbs#mbs .csearch .cs-n{font-size:12.5px;color:var(--muted);white-space:nowrap}
+html#mbs#mbs .csearch .btn{min-width:32px;padding:0 8px}
+html#mbs#mbs .csearch:not(.active) .btn,html#mbs#mbs .csearch:not(.active) .cs-n{display:none}
+html#mbs#mbs body.focus .csearch{top:10px}
+/* needs-review flag, top right of the chapter header */
+html#mbs#mbs .meta .review-flag{margin-left:auto;border:1px solid color-mix(in srgb,var(--bad) 45%,transparent);background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad);font:inherit;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;cursor:pointer;white-space:nowrap}
+html#mbs#mbs .meta .review-flag:hover{background:color-mix(in srgb,var(--bad) 20%,transparent)}
+/* My notes only at the end, when it has text */
+html#mbs#mbs .mine.mine-end{margin-top:22px}
 </style>
 </head>
 <body>
@@ -994,7 +1009,7 @@ function header(t){
   return [el('div',{class:'meta'},
       el('span',{class:'pill doc',style:`--c:var(${docVar(t.doc)})`},el('span',{class:'dot',style:`background:var(${docVar(t.doc)})`}),t.doc),
       el('span',{class:'pill '+t.diff,text:t.diff}),
-      isWeak(t)?el('span',{class:'pill weak',text:'Needs review'}):null),
+      reviewBadge(t)),
     el('h1',{text:t.title.replace(/^FINALE:\s*/,'')})];
 }
 function renderTopic(){
@@ -1018,14 +1033,14 @@ function renderTopic(){
       el('span',{class:'note-hint',text:'Select any text to highlight, add a note or ask AI.'}),
       el('span',{class:'saved',id:'saveState'}));
     const ws=weakSets(t);
-    if(ws.length)w.append(el('div',{class:'weakbar'},'Needs review ',el('span',{text:'— latest '+ws.map(x=>`Set ${x.s.n}: ${x.l}%`).join(', ')+'. Re-read the notes, then retake until you score 70% or more.'})));
+    if(false&&ws.length)w.append(el('div',{class:'weakbar'},'Needs review ',el('span',{text:'— latest '+ws.map(x=>`Set ${x.s.n}: ${x.l}%`).join(', ')+'. Re-read the notes, then retake until you score 70% or more.'})));
     const ta=el('textarea',{placeholder:'Your own notes, examples from work, questions to ask…'}); ta.value=rec.mine||'';
     ta.addEventListener('input',()=>{noteRec(t.id).mine=ta.value;persistNote(t.id);});
-    w.append(el('div',{class:'mine'},el('h4',{text:'My notes'}),ta));
+    const mineBox=(rec.mine||'').trim()?el('div',{class:'mine mine-end'},el('h4',{text:'My notes'}),ta):null;
     const qq=query.trim().toLowerCase();
-    w.append(tools);
+    w.append(tools);w.append(chapterSearch());
     if(qq.length>=2){const n=markHits(body,qq);if(n&&window.__scrollHit){window.__scrollHit=false;setTimeout(()=>{const h=body.querySelector('.hit');if(h){h.scrollIntoView({block:'center'});window.__hi=0;}},60);}if(n)w.append(el('div',{class:'hitbar'},el('span',null,el('strong',{text:n+' match'+(n>1?'es':'')}),` for “${query.trim()}” in this chapter`),el('button',{class:'btn sm',onclick:()=>{const hs=[...body.querySelectorAll('.hit')];window.__hi=((window.__hi||-1)+1)%hs.length;hs[window.__hi].scrollIntoView({behavior:'smooth',block:'center'});}},'Next match'),el('button',{class:'btn sm ghost',onclick:()=>{query='';$('#search').value='';renderList();render();}},'Clear search')));}
-    w.append(body);
+    w.append(body);if(mineBox)w.append(mineBox);
     const idx=TOPICS.findIndex(x=>x.id===t.id), prev=TOPICS[idx-1], next=TOPICS[idx+1];
     w.append(el('div',{class:'pager'},
       prev?el('button',{onclick:()=>go(prev.id,'notes')},el('small',{text:'Previous'}),el('span',{text:prev.title.replace(/^FINALE:\s*/,'Finale: ')})):el('span'),

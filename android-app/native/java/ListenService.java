@@ -100,6 +100,7 @@ public class ListenService extends Service implements AudioManager.OnAudioFocusC
     private String source = "phone";
     private int loadedIndex = -1;
     private boolean naturalOff;
+    private boolean direct; // phone voice: Android's speech engine reads the parts itself (no audio files)
     private boolean fallbackTold;
 
     private MediaPlayer mp;
@@ -148,7 +149,7 @@ public class ListenService extends Service implements AudioManager.OnAudioFocusC
     static void setSpeed(float sp) {
         speed = Math.max(0.5f, Math.min(2f, sp));
         ListenService s = self;
-        if (s != null) s.main.post(s::applySpeed);
+        if (s != null) s.main.post(s::speedChanged);
     }
 
     static JSObject snapshot() {
@@ -223,7 +224,8 @@ public class ListenService extends Service implements AudioManager.OnAudioFocusC
         });
         session.setActive(true);
         createChannel();
-        registerReceiver(noisy, new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(noisy, new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), Context.RECEIVER_NOT_EXPORTED);
+        else registerReceiver(noisy, new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
     }
 
     @Override
@@ -305,8 +307,92 @@ public class ListenService extends Service implements AudioManager.OnAudioFocusC
         requestFocus();
         ensureTts();
         emit("preparing", index, null);
+        direct = naturalOff;
+        if (direct) {
+            final int gen = generation;
+            worker.submit(() -> {
+                try {
+                    ttsInit.await(10, TimeUnit.SECONDS);
+                } catch (InterruptedException ignored) {
+                }
+                if (ttsReady) applyVoice(cfg == null ? "" : cfg.phoneVoice);
+                main.post(() -> {
+                    if (gen != generation || cfg == null) return;
+                    if (!ttsReady) {
+                        emit("error", -1, "This phone has no text-to-speech voice. Install or turn on \"Speech Services by Google\" in Settings.");
+                        stopAll(true);
+                        return;
+                    }
+                    speakFrom(index);
+                });
+            });
+            return;
+        }
         prepare(index);
         for (int k = 1; k <= AHEAD; k++) prepare(index + k);
+    }
+
+    /** Phone voice: queue this part and the rest with Android's speech engine. */
+    private void speakFrom(int from) {
+        if (cfg == null || tts == null) return;
+        int n = cfg.segments.size();
+        if (from >= n) {
+            finish();
+            return;
+        }
+        index = Math.max(0, from);
+        try {
+            tts.stop();
+            tts.setSpeechRate(speed);
+            tts.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+            for (int k = index; k < n; k++) {
+                Bundle b = new Bundle();
+                String id = "s" + generation + "_" + k;
+                b.putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, id);
+                int r = tts.speak(cfg.segments.get(k), k == index ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, b, id);
+                if (r != TextToSpeech.SUCCESS) {
+                    if (k == index) {
+                        emit("error", index, "The phone's voice couldn't start. Check Settings → Text-to-speech output.");
+                        stopAll(true);
+                        return;
+                    }
+                    break;
+                }
+            }
+            wantPlay = true;
+            playing = true;
+            state = "preparing";
+            refresh();
+        } catch (Exception e) {
+            emit("error", index, "The phone's voice couldn't start: " + e.getMessage());
+            stopAll(true);
+        }
+    }
+
+    private void onSpoken(String id, boolean started, boolean failed) {
+        // id = s<generation>_<part>
+        try {
+            String[] p = id.substring(1).split("_");
+            final int gen = Integer.parseInt(p[0]);
+            final int k = Integer.parseInt(p[1]);
+            main.post(() -> {
+                if (gen != generation || cfg == null || !direct) return;
+                if (started) {
+                    index = k;
+                    playing = true;
+                    state = "playing";
+                    emit("playing", k, null);
+                    refresh();
+                } else if (failed) {
+                    if (wantPlay) speakFrom(k + 1);
+                } else if (k >= cfg.segments.size() - 1 && wantPlay) {
+                    finish();
+                }
+            });
+        } catch (Exception ignored) {
+        }
     }
 
     void handle(String action, int i) {
@@ -341,6 +427,10 @@ public class ListenService extends Service implements AudioManager.OnAudioFocusC
         wantPlay = true;
         requestFocus();
         wake.acquire(30 * 60 * 1000L);
+        if (direct) {
+            speakFrom(index);
+            return;
+        }
         if (mp != null && loadedIndex == index) {
             try {
                 mp.start();
@@ -361,6 +451,12 @@ public class ListenService extends Service implements AudioManager.OnAudioFocusC
 
     private void pause() {
         wantPlay = false;
+        if (direct && tts != null) {
+            try {
+                tts.stop();
+            } catch (Exception ignored) {
+            }
+        }
         if (mp != null && playing) {
             try {
                 mp.pause();
@@ -381,6 +477,10 @@ public class ListenService extends Service implements AudioManager.OnAudioFocusC
             finish();
             return;
         }
+        if (direct) {
+            speakFrom(Math.max(0, to));
+            return;
+        }
         index = Math.max(0, to);
         releasePlayer();
         wantPlay = true;
@@ -399,6 +499,12 @@ public class ListenService extends Service implements AudioManager.OnAudioFocusC
 
     private void stopAll(boolean tell) {
         generation++;
+        if (tts != null) {
+            try {
+                tts.stop();
+            } catch (Exception ignored) {
+            }
+        }
         releasePlayer();
         playing = false;
         wantPlay = false;
@@ -519,6 +625,12 @@ public class ListenService extends Service implements AudioManager.OnAudioFocusC
             refresh();
             prepare(next);
         }
+    }
+
+    private void speedChanged() {
+        if (direct) {
+            if (playing) speakFrom(index);
+        } else applySpeed();
     }
 
     private void applySpeed() {
@@ -745,16 +857,25 @@ public class ListenService extends Service implements AudioManager.OnAudioFocusC
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
             @Override
             public void onStart(String id) {
+                if (id != null && id.startsWith("s")) onSpoken(id, true, false);
             }
 
             @Override
             public void onDone(String id) {
+                if (id != null && id.startsWith("s")) {
+                    onSpoken(id, false, false);
+                    return;
+                }
                 CountDownLatch l = ttsWait.remove(id);
                 if (l != null) l.countDown();
             }
 
             @Override
             public void onError(String id) {
+                if (id != null && id.startsWith("s")) {
+                    onSpoken(id, false, true);
+                    return;
+                }
                 ttsFailed.add(id);
                 CountDownLatch l = ttsWait.remove(id);
                 if (l != null) l.countDown();

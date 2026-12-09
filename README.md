@@ -148,8 +148,9 @@ topic. Turn it off to hide all of it; your data is kept.
   chapters you have learned, for a 5-minute session; the ones you miss come back first. Swipe or use the
   arrow keys.
 - **Text size**: the *Aa* button on a chapter sets the notes text size (85–160%).
-- **Find in notes**: search in the sidebar, then click a chapter to jump to the first match with every
-  match highlighted; or press `/` (or *🔍 Find*) inside a chapter. Enter / Shift+Enter move between matches.
+- **Search this chapter**: a search bar sits above each chapter's notes and stays pinned while you scroll.
+  Every match is highlighted; use ‹ › (or Enter / Shift+Enter) to move between them. Clicking a result of the
+  sidebar search opens the chapter with the matches already highlighted.
 - The Timetable tab shows the **time left today** (for example *1h 20m*), and the Android app gives a
   light buzz on right and wrong answers.
 
@@ -190,7 +191,7 @@ publishes `StudyHub.apk` on the repository's **Releases** page under the tag `ap
 - **Daily reminder**: Modules → Daily reminder. The app asks for notification permission and schedules
   the next 14 days ("Day 12 · 1 new chapter + 2 revisions · about 40 min"). Opening the app refreshes
   them. Tapping one opens the timetable.
-- **Listen** reads the chapter aloud and **keeps going with the screen off**, with play/pause/skip on the
+- **Listen** reads the chapter aloud with the phone's own text-to-speech voice by default, and **keeps going with the screen off**, with play/pause/skip on the
   lock screen and in the notification. Pick a **natural voice** (Gemini voices such as Kore, Charon or
   Sulafat) or the phone's voice in the player. The natural voice uses the Gemini API key you added in the
   AI tutor settings. Audio is saved on the phone, so replaying a chapter costs nothing. If the key's limit
