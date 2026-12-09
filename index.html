@@ -763,6 +763,73 @@ html#mbs#mbs[data-theme="dark"]{color-scheme:dark;
   --good:#3CCB8E; --good-soft:#16301F; --bad:#FF7B73; --bad-soft:#3A1E1E; --warn:#F2B44C; --warn-soft:#352A15;
   --think:#B497F2; --think-soft:#2A2340; --ex:#8FB0FF; --ex-soft:#1E2A48}}
 
+/* ---------- separation: canvas a step darker than cards, visible edges, soft shadow ---------- */
+html#mbs#mbs{--bg:#ECEFF5;--surface-2:#F2F4F9;--line:#D9DFEA;--line-soft:#E8EBF2;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 3px 10px rgba(16,24,40,.06)}
+html#mbs#mbs[data-theme="dark"]{--bg:#0B101D;--surface:#172033;--surface-2:#1F2A42;--line:#2E3A5A;--line-soft:#243049;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.25)}
+@media (prefers-color-scheme:dark){html#mbs#mbs:not([data-theme="light"]){--bg:#0B101D;--surface:#172033;--surface-2:#1F2A42;--line:#2E3A5A;--line-soft:#243049;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.25)}}
+html#mbs#mbs body{background:var(--bg)}
+html#mbs#mbs{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+html#mbs#mbs ::-webkit-scrollbar{width:10px;height:10px}
+html#mbs#mbs ::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+html#mbs#mbs ::-webkit-scrollbar-track{background:transparent}
+
+/* top bar */
+html#mbs#mbs .topbar{box-shadow:0 1px 0 var(--line),0 4px 14px rgba(16,24,40,.05);border-bottom:0}
+
+/* cards everywhere get a visible edge and soft shadow */
+html#mbs#mbs :is(.home .card,.plan .card,.iv .card,.imp .card,.stat,.subj2,.set,.qcard,.result,.tplan,.mine,.adr,.home .hero,.plancard,.notes-body .sec:not(.sec-rem)){
+  border:1px solid var(--line);box-shadow:var(--shadow)}
+html#mbs#mbs :is(.home .card,.plan .card,.iv .card,.imp .card){margin-bottom:18px;padding:18px 20px}
+html#mbs#mbs .stats{gap:14px;margin-bottom:20px}
+html#mbs#mbs .stat{padding:14px 16px}
+html#mbs#mbs .stat .s-l{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+html#mbs#mbs .card-h{margin-bottom:8px}
+html#mbs#mbs h3.sub{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:28px 2px 12px}
+html#mbs#mbs .subjects{gap:14px}
+html#mbs#mbs .subj2:hover{border-color:var(--accent)}
+
+/* hero: long "Continue: chapter" labels shorten with … instead of overflowing */
+html#mbs#mbs .home .hero{gap:20px}
+html#mbs#mbs .hero-a .btn.primary{display:inline-block;line-height:42px;text-align:center;max-width:min(460px,100%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* today's plan rows */
+html#mbs#mbs .pi{padding:12px 0;border-top:1px solid var(--line-soft);align-items:center}
+html#mbs#mbs .pi-a .btn{border:1px solid var(--line);background:var(--surface)}
+html#mbs#mbs .pi-a .btn:hover{border-color:var(--accent);color:var(--accent)}
+html#mbs#mbs .dg-h{margin:16px 0 4px}
+
+/* tabs */
+html#mbs#mbs .seg{background:var(--surface-2);border:1px solid var(--line)}
+html#mbs#mbs .seg button[aria-selected="true"]{box-shadow:0 1px 2px rgba(16,24,40,.08),0 0 0 1px var(--line)}
+
+/* ---------- side menu ---------- */
+html#mbs#mbs .sidebar{background:var(--surface);border-right:1px solid var(--line)}
+html#mbs#mbs .side-head{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 12px 12px;border-bottom:1px solid var(--line)}
+html#mbs#mbs .side-head > .field{grid-column:1 / -1}
+html#mbs#mbs .side-head > .btn{width:auto;margin:0;height:36px;padding:0 8px;font-size:12.5px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html#mbs#mbs .side-head > .btn:hover{border-color:var(--accent);color:var(--accent)}
+html#mbs#mbs .list{overflow-x:hidden;padding:6px 10px 28px}
+html#mbs#mbs .plancard .pc-h{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+html#mbs#mbs .plancard{width:100%;margin:8px 0 6px;background:linear-gradient(180deg,var(--accent-soft),var(--surface));border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+html#mbs#mbs .gbtn{--gc:var(--muted);width:100%;box-sizing:border-box;margin:16px 0 6px;padding:9px 12px;border-radius:10px;
+  background:var(--surface-2);border-left:4px solid var(--gc);color:var(--ink);font-size:12.5px;font-weight:800;letter-spacing:.01em}
+html#mbs#mbs .gbtn:hover{background:color-mix(in srgb,var(--gc) 10%,var(--surface-2))}
+html#mbs#mbs .gbtn:has(.dot[style*="--d-net"]){--gc:var(--d-net)}
+html#mbs#mbs .gbtn:has(.dot[style*="--d-api"]){--gc:var(--d-api)}
+html#mbs#mbs .gbtn:has(.dot[style*="--d-cld"]){--gc:var(--d-cld)}
+html#mbs#mbs .gbtn:has(.dot[style*="--d-sec"]){--gc:var(--d-sec)}
+html#mbs#mbs .gbtn:has(.dot[style*="--d-ai"]){--gc:var(--d-ai)}
+html#mbs#mbs .gbtn:has(.dot[style*="--d-dev"]){--gc:var(--d-dev)}
+html#mbs#mbs .gbtn .dot{display:none}
+html#mbs#mbs .gbtn .gcount{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:1px 8px}
+html#mbs#mbs .item{padding:9px 10px 9px 14px;margin:1px 0;border-radius:10px}
+html#mbs#mbs .item:hover{background:var(--surface-2)}
+html#mbs#mbs .item[aria-current="true"]{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+html#mbs#mbs .item[aria-current="true"] .t{color:var(--ink);font-weight:700}
+
 /* home: today's plan comes first, right under the greeting */
 html#mbs#mbs .wrap.home{display:flex;flex-direction:column}
 html#mbs#mbs .wrap.home > *{order:3}
@@ -852,7 +919,7 @@ html#mbs#mbs#mbs .notes-body .sec.sec-rem li strong{background:none;padding:0;fo
     <div class="side-head">
       <input class="field" id="search" type="search" placeholder="Search topics" aria-label="Search topics">
       <select class="field" id="docSel" aria-label="Filter by document"></select>
-      <button class="btn sm ghost side-imp" id="sideImp" type="button">＋ Import notes from Word</button>
+      <button class="btn sm ghost side-imp" id="sideImp" type="button" title="Import notes from Word">＋ Import Word</button>
       <button class="btn sm ghost side-imp" id="sideIv" type="button">🎤 Interview prep</button>
     </div>
     <nav class="list" id="list"></nav>
@@ -1902,7 +1969,7 @@ function streakDays(){const loc=x=>{const d=new Date(x);return isNaN(d)?'':pYmd(
 function ago(ts){const s=(Date.now()-ts)/1000;if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';const d=Math.floor(s/86400);return d===1?'yesterday':d+' days ago';}
 function greet(){const h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening';}
 function renderHome(){const m=$('#main'),w=el('div',{class:'wrap home'});
-  const done=TOPICS.filter(practised),att=store.attempts;
+  const done=TOPICS.filter(practised),att=store.attempts.filter(a=>TOPICS.some(t=>t.id===a.topic));
   const latest={};att.forEach(a=>{if(!latest[a.key]||a.ts>latest[a.key].ts)latest[a.key]=a;});const lv=Object.values(latest);
   const avg=lv.length?Math.round(lv.reduce((s,a)=>s+a.pct,0)/lv.length):null;
   const last=TOPICS.find(t=>t.id===lsGet('sh-last',''));const weak=TOPICS.filter(isWeak);
