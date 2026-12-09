@@ -1,3 +1,5 @@
+> **Note (Dec 2026):** the stark layer described below has been removed from `index.html`. The app now uses the base rounded design with the `calm-ui` style block (Calm Focus light theme, navy-and-amber dark theme) and the `notes-colour` block for the notes. This file is kept for reference only.
+
 # Momentum stark UI (restyle)
 
 The look of the Habits Momentum app applied to Study Hub. **Presentation only — no app logic changed.**
