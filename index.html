@@ -1074,6 +1074,15 @@ html#mbs#mbs[data-theme="dark"] .snip b{background:#6B5A12;color:#fff}
 html#mbs#mbs .ch-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:40vh;text-align:center;color:var(--muted);padding:24px}
 html#mbs#mbs .ch-spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line,#ddd);border-top-color:var(--accent,#4f46e5);animation:chspin .8s linear infinite}
 @keyframes chspin{to{transform:rotate(360deg)}}
+/* phones: smooth side panel. Keep it on its own pre-drawn layer, fade the backdrop instead of popping it in, lighter shadow */
+@media (max-width:900px){
+  html#mbs#mbs .sidebar{will-change:transform;contain:layout paint style;backface-visibility:hidden;transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+  html#mbs#mbs .sidebar.open{box-shadow:6px 0 18px rgba(0,0,0,.16)}
+  html#mbs#mbs .scrim{display:block;position:fixed;inset:calc(60px + env(safe-area-inset-top,0px)) 0 0;background:rgba(10,12,18,.35);z-index:45;opacity:0;pointer-events:none;transition:opacity .24s ease;will-change:opacity}
+  html#mbs#mbs .scrim.open{opacity:1;pointer-events:auto}
+  html#mbs#mbs body.focus #scrim{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){html#mbs#mbs .sidebar,html#mbs#mbs .scrim{transition:none}}
 </style>
 </head>
 <body>
