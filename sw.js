@@ -1,5 +1,5 @@
 // Study Hub service worker: fast loading, offline use and daily reminders.
-const VERSION = 'sh-v20-8ch';
+const VERSION = 'sh-v21-lazy';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 const CDN = /^(https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)|https:\/\/www\.gstatic\.com\/firebasejs\/)/;
 

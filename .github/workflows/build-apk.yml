@@ -43,6 +43,7 @@ jobs:
           mkdir -p android-app/www android-app/assets
           cp index.html sw.js manifest.webmanifest config.js android-app/www/
           cp -r icons android-app/www/
+          mkdir -p android-app/www/data && cp -r data/ch android-app/www/data/
           cp icons/icon-512.png android-app/assets/logo.png
 
       - name: Bundle the libraries so export, import and diagrams work offline
