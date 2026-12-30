@@ -147,6 +147,14 @@ topic. Turn it off to hide all of it; your data is kept.
 - **Quick cards**: Home or Progress → *Quick cards*. About 12 cards from the *Remember this* boxes of the
   chapters you have learned, for a 5-minute session; the ones you miss come back first. Swipe or use the
   arrow keys.
+- **Missed days**: unfinished study moves to the next study day by itself and the plan gets longer (*Undo* puts
+  the dates back). Weekly and monthly tests keep their dates; the final test stays last. *Can't study today* on the
+  Timetable tab moves today's study on.
+- **Note editor**: *Edit notes*, then tap a card. Formatting bar (headings, bold, lists, highlight colours, tables,
+  pictures, flows), and a menu on each card to add, move, duplicate, change type, delete or restore the original.
+  Undo and redo work throughout, and deleted cards can be brought back.
+- **Reading**: *Sections* jumps within a chapter, swiping left or right changes chapter, tapping a diagram opens it
+  full screen with zoom, and each chapter ends with *Mark as done* and *Test yourself*.
 - **Text size**: the *Aa* button on a chapter sets the notes text size (85–160%).
 - **Search this chapter**: a search bar sits above each chapter's notes and stays pinned while you scroll.
   Every match is highlighted; use ‹ › (or Enter / Shift+Enter) to move between them. Clicking a result of the
