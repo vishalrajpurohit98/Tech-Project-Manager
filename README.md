@@ -13,19 +13,19 @@ Without Firebase, everything still works and is saved in the browser only.
 
 | Path | What it is |
 |---|---|
-| `index.html` | The built app. This is what gets deployed. |
+| `index.html` | The app. This is what gets deployed. |
 | `config.js` | Your Firebase web config (`window.FIREBASE_CONFIG`). `null` = local-only mode. |
-| `src/template.html` | App source (HTML, CSS, JavaScript). |
+| `src/template.html` | Older app source, kept for reference. |
 | `data/notes.json` | Notes for all 48 chapters (6 subjects × 8 chapters). |
 | `data/questions.json` | Built-in practice sets (one 20-question scenario set per chapter). |
 | `data/plan.json` | 90-day plan (from `90-Day-Study-Plan.xlsx`). |
-| `tools/build.py` | Rebuilds `index.html` from `src/` and `data/`. |
+| `tools/build.py` | Old build script. Do not run it: it would replace `index.html` with an older app. |
 | `firestore.rules` | Security rules: each user can only access their own data. |
 | `firebase.json`, `.firebaserc` | Firebase Hosting + Firestore settings. |
 | `.github/workflows/` | Auto-deploy to Firebase Hosting (on push) or GitHub Pages (manual). |
 
-`index.html` is already built. After editing `src/` or `data/`, run `python tools/build.py`
-(the GitHub Action also does this on every deploy).
+`index.html` is the app: edit it directly. **Do not run `tools/build.py`**: `src/template.html` is an older version
+without interview prep, the note editor and the current design, so building would overwrite the app with it.
 
 ---
 
@@ -82,7 +82,7 @@ python -m http.server 8080
 # open http://localhost:8080
 ```
 
-`localhost` is an authorised domain by default. Click **Sign in** in the top bar.
+`localhost` is an authorised domain by default. Open **Account** and choose **Sign in to sync**.
 
 ## 5. Deploy manually (Firebase CLI)
 
@@ -126,9 +126,15 @@ free-tier Flash / Flash-Lite models, newest first. The key is stored only in tha
 
 ## Study plan module
 
-Top bar → **Modules** → turn on **Study plan & timetable**. This adds the **Timetable** tab (Today, Calendar,
-All days), progress tracking, ticks, moving topics to other dates, changing the start date, and a plan card on each
-topic. Turn it off to hide all of it; your data is kept.
+**Account → Plan and reminders → Study plan** turns on the **Timetable** tab (Today, Calendar, All days), ticks,
+moving topics to other dates, changing the start date, and the plan dates at the end of each chapter. Turn it off to
+hide all of it; your data is kept.
+
+## Finding things
+
+Phones have tabs at the bottom, wider screens a menu on the left: **Home**, **Learn** (subjects and search),
+**Interview**, **Timetable** and **Progress**. The round person button (or *Account* in the left menu) holds sign-in,
+plan and reminders, dark mode, starred items, the AI tutor, Word import and downloads.
 
 ## Study features
 
@@ -140,7 +146,7 @@ topic. Turn it off to hide all of it; your data is kept.
   chapters you have covered, across subjects.
 - **Progress** tab: chapters learned, average score, revisions on time, score by subject over 8 weeks,
   and your weakest chapters.
-- **Focus mode** (button on a chapter, or press F; Esc to leave) hides everything but the notes. The app
+- **Focus mode** (*⋯* menu on a chapter, or press F; Esc to leave) hides everything but the notes. The app
   remembers where you stopped reading and offers *Continue reading*.
 - **Why not the others**: after each answer, every wrong option shows one line on why it is wrong, with
   your own pick marked. All 960 questions have these lines (the `whyWrong` field in `data/questions.json`).
@@ -150,16 +156,15 @@ topic. Turn it off to hide all of it; your data is kept.
 - **Missed days**: unfinished study moves to the next study day by itself and the plan gets longer (*Undo* puts
   the dates back). Weekly and monthly tests keep their dates; the final test stays last. *Can't study today* on the
   Timetable tab moves today's study on.
-- **Note editor**: *Edit notes*, then tap a card. Formatting bar (headings, bold, lists, highlight colours, tables,
+- **Note editor**: *⋯* → *Edit notes*, then tap a card. Formatting bar (headings, bold, lists, highlight colours, tables,
   pictures, flows), and a menu on each card to add, move, duplicate, change type, delete or restore the original.
   Undo and redo work throughout, and deleted cards can be brought back.
 - **Reading**: *Sections* jumps within a chapter, swiping left or right changes chapter, tapping a diagram opens it
   full screen with zoom, and each chapter ends with *Mark as done* and *Test yourself*.
-- **Text size**: the *Aa* button on a chapter sets the notes text size (85–160%).
-- **Search this chapter**: a search bar sits above each chapter's notes and stays pinned while you scroll.
-  Every match is highlighted; use ‹ › (or Enter / Shift+Enter) to move between them. Clicking a result of the
-  sidebar search opens the chapter with the matches already highlighted.
-- The Timetable tab shows the **time left today** (for example *1h 20m*), and the Android app gives a
+- **Text size**: *⋯* → *Text size* on a chapter sets the notes text size (85–160%).
+- **Search this chapter**: *⋯* → *Search this chapter* (or Ctrl+F). Every match is highlighted; use ‹ › (or
+  Enter / Shift+Enter) to move between them. Search across all chapters is on the *Learn* tab.
+- Home and Timetable show the **time left today** (for example *1h 20m*), and the Android app gives a
   light buzz on right and wrong answers.
 
 ## Notes on data
@@ -170,9 +175,10 @@ topic. Turn it off to hide all of it; your data is kept.
 
 ## Updating content
 
+- Colours and look: the last `<style>` block in `index.html`, `modern-ui`. The colours for light and dark mode are at its top.
 - Notes: edit `data/notes.json`. Questions: edit `data/questions.json`. Plan: edit `data/plan.json`
   (`start` date and `days` with `n` = new chapter ids, `r` = revision chapter ids, `t` = test text).
-- Run `python tools/build.py`, commit, push.
+- `data/ch/` holds the notes the app loads. Do not run `tools/build.py` (see *Repository layout*). Commit and push.
 
 ## Android app (APK)
 
@@ -190,13 +196,13 @@ publishes `StudyHub.apk` on the repository's **Releases** page under the tag `ap
 - **Sign-in and sync (one setting needed).** Google's sign-in window is blocked inside Android apps, so
   the app signs in with email and password instead. Do this once:
   1. Firebase console → **Authentication → Sign-in method → Email/Password** → turn on → Save.
-  2. On the website (computer), sign in with Google, click your account button → **Set app password**.
+  2. On the website (computer), sign in with Google, open **Account → Manage → Set app password**.
   3. In the app tap **Sign in** and use the same email with that password. Notes, scores, missed
      questions and the timetable then sync between the website and the phone.
      You can also tap **New account** in the app to start with email only.
 - **Downloads** (Word, PDF, Excel, offline copy) are saved to **Documents/StudyHub** on the phone, and
   you can open or send them from the share sheet.
-- **Daily reminder**: Modules → Daily reminder. The app asks for notification permission and schedules
+- **Daily reminder**: Account → Plan and reminders → Daily reminder. The app asks for notification permission and schedules
   the next 14 days ("Day 12 · 1 new chapter + 2 revisions · about 40 min"). Opening the app refreshes
   them. Tapping one opens the timetable.
 - **Listen** reads the chapter aloud with the phone's own text-to-speech voice by default, and **keeps going with the screen off**, with play/pause/skip on the
@@ -212,9 +218,9 @@ publishes `StudyHub.apk` on the repository's **Releases** page under the tag `ap
 - **Shortcuts**: long-press the app icon for *Today's plan*, *Quick cards* and *Continue reading*.
 - **Share to Study Hub**: in any app (Chrome, WhatsApp, email, Files) tap Share → Study Hub to add text, a
   link or a PDF's text to a chapter's *My notes*.
-- **Fingerprint lock** (Modules → Fingerprint lock): asks for your fingerprint, face or phone PIN when the
+- **Fingerprint lock** (Account → Plan and reminders): asks for your fingerprint, face or phone PIN when the
   app opens and after a minute away.
-- **Update available**: the app checks the Releases page and offers new builds. Modules → App updates →
+- **Update available**: the app checks the Releases page and offers new builds. Account → Plan and reminders → App updates →
   *Check now* checks straight away.
 - **Offline**: progress, notes and scores are kept on the phone while offline and sync when you're back
   online. A small dot on the account button shows you're offline.
